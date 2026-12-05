@@ -1,4 +1,5 @@
 ---
+import Pattern from '../components/Pattern.astro';
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Base from '../layouts/Base.astro';
@@ -37,25 +38,29 @@ const usd = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', c
   </PageHeader>
 
   <div class="wrap py-10 md:py-12 flex flex-col gap-12">
-    <figure class="flex flex-col gap-2">
+    {showProgress && (
+      <section aria-labelledby="fund-h" class="hero-band relative overflow-hidden text-white rounded-3xl px-6 py-8 md:px-10 md:py-10 flex flex-col gap-4" data-reveal>
+        <Pattern id="fund-lattice" opacity={0.08} />
+        <h2 id="fund-h" class="relative text-[26px] md:text-[30px]">Fundraising progress</h2>
+        <p class="relative text-xl md:text-2xl"><b class="text-gold text-[40px] md:text-[52px] leading-none tabular-nums" data-countup={f.raised}>{usd(f.raised!)}</b><span class="block mt-1 text-on-maroon-soft">raised of {usd(f.goal!)} goal · {usd(f.goal! - f.raised!)} still needed</span></p>
+        <div class="relative h-4 rounded-full bg-white/15 overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct} aria-label="Percent of goal raised">
+          <div class="h-full bg-gold rounded-full" style={`width:${pct}%`} data-fill={pct}></div>
+        </div>
+        <div class="relative flex flex-wrap justify-between items-center gap-3">
+          {f.asOf && <p class="text-on-maroon-soft text-base">{pct}% funded · as of {f.asOf}</p>}
+          <a class="btn btn-light w-full sm:w-auto" href="/donate">Donate to the build</a>
+        </div>
+      </section>
+    )}
+
+    <figure class="flex flex-col gap-2 max-w-[760px]" data-reveal>
       <Image src={rendering} alt="Elevation rendering of the finished masjid: a domed building with an arched arcade" widths={[400, 800, 1047]} sizes="(min-width: 1180px) 1140px, 100vw" class="w-full h-auto rounded-[18px] border border-line bg-white" loading="eager" />
       <figcaption class="text-muted text-base">Rendering of the finished masjid.</figcaption>
     </figure>
 
-    {showProgress && (
-      <section aria-labelledby="fund-h" class="card flex flex-col gap-3">
-        <h2 id="fund-h" class="text-[26px]">Fundraising progress</h2>
-        <p class="text-xl"><b>{usd(f.raised!)}</b> raised of <b>{usd(f.goal!)}</b> goal</p>
-        <div class="h-5 rounded-full bg-tint overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct} aria-label="Percent of goal raised">
-          <div class="h-full bg-maroon rounded-full" style={`width:${pct}%`}></div>
-        </div>
-        {f.asOf && <p class="text-muted">As of {f.asOf}</p>}
-      </section>
-    )}
-
-    <section aria-labelledby="tl-h">
+    <section aria-labelledby="tl-h" data-reveal>
       <h2 id="tl-h" class="text-[28px] md:text-[32px] mb-5">Progress so far</h2>
-      <ol class="relative flex flex-col gap-5 border-l-2 border-line ml-2">
+      <ol class="relative flex flex-col gap-5 border-l-2 border-line ml-2" data-stagger>
         {updates.map((u, i) => (
           <li class="pl-6 relative">
             <span class="absolute -left-[9px] top-2 size-4 rounded-full border-2 border-white" class:list={[i === 0 ? 'bg-maroon' : 'bg-placeholder']} aria-hidden="true"></span>
@@ -68,7 +73,7 @@ const usd = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', c
       <p class="mt-5 text-muted text-base">Photo dates come from file names on the previous site. <span class="placeholder-flag">[ADD MILESTONES AND TARGET OPENING DATE]</span></p>
     </section>
 
-    <section aria-labelledby="ph-h">
+    <section aria-labelledby="ph-h" data-reveal>
       <h2 id="ph-h" class="text-[28px] md:text-[32px] mb-5">Construction photos</h2>
       <Gallery images={photos.map((p) => p.img)} alt="Construction progress at the new masjid site" title="New masjid construction"
         captions={photos.map((p) => (p.date ? fmtDate(p.date) : ''))} pageUrl="/new-masjid" />

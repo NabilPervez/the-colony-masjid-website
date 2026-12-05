@@ -6,8 +6,8 @@ import { prayer } from '../lib/settings';
 import { calcTimes, dayRows, nextPrayer, fmt, fmtCountdown, toMin } from '../lib/prayer';
 import { today, fmtLong, minutesInTz } from '../lib/dates';
 
-interface Props { headingLevel?: 'h1' | 'h2'; compact?: boolean; id?: string }
-const { headingLevel = 'h2', compact = false, id = 'prayer' } = Astro.props;
+interface Props { headingLevel?: 'h1' | 'h2'; compact?: boolean; id?: string; variant?: 'table' | 'tiles' }
+const { headingLevel = 'h2', compact = false, id = 'prayer', variant = 'table' } = Astro.props;
 const H = headingLevel;
 
 const day = today();
@@ -20,8 +20,36 @@ try {
 } catch {}
 const cfg = JSON.stringify({ calc: prayer.calculation, iqamah: prayer.iqamah, jumuah: prayer.jumuah, live: prayer.liveEndpoint });
 const jumuahNote = prayer.jumuah.note;
+const prayers = rows.filter((r) => r.iqamah != null);
 ---
-<section class="prayer-card bg-white border border-line rounded-[20px] p-5 md:p-6" aria-labelledby={`${id}-h`} data-prayer={cfg}>
+<section class:list={['prayer-card bg-white border border-line', variant === 'tiles' ? 'is-tiles rounded-[24px] p-4 md:p-7 shadow-[0_24px_60px_-30px_rgb(74_10_22/.45)]' : 'rounded-[20px] p-5 md:p-6']} aria-labelledby={`${id}-h`} data-prayer={cfg}>
+  {variant === 'tiles' ? (
+    <>
+      <div class="flex flex-wrap justify-between items-baseline gap-x-4 gap-y-1">
+        <H id={`${id}-h`} class="text-[24px] md:text-[28px]">Today’s Prayer Times</H>
+        <p class="text-muted text-base flex flex-wrap gap-x-3"><span data-p="date">{fmtLong(day)}</span>{hijri && <span lang="ar" dir="rtl" class="text-lg leading-tight" data-p="hijri">{hijri}</span>}</p>
+      </div>
+      <div class="mt-4 grid gap-3 md:gap-4 md:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">
+        <div class="next-panel rounded-[18px] bg-maroon text-white px-5 py-4 md:py-5 flex flex-col justify-center">
+          <span class="text-base text-on-maroon-soft" data-p="next-label">{next.row.en} iqamah in</span>
+          <b class="block text-[40px] md:text-[44px] leading-none tabular-nums mt-1" data-p="countdown">{fmtCountdown(next.minutes)}</b>
+          <span class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-p="live"></span>
+        </div>
+        <ol class="ptiles" aria-label="Iqamah times today" data-stagger>
+          {prayers.map((r) => (
+            <li data-key={r.key} class:list={['ptile', r.key === next.row.key && 'is-next']}>
+              <span class="flex flex-col"><b class="text-[19px] leading-tight">{r.en}</b><span lang="ar" class="text-base leading-tight text-muted">{r.ar}</span></span>
+              <span class="flex flex-col items-end md:items-start">
+                <b class="text-[21px] md:text-[23px] tabular-nums whitespace-nowrap" data-c="iq">{fmt(r.iqamah!)}</b>
+                <span class="text-[15px] text-muted whitespace-nowrap">Adhan <span class="tabular-nums" data-c="adhan">{fmt(r.adhan)}</span></span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </>
+  ) : (
+  <>
   <div class="flex flex-wrap justify-between gap-3 items-end">
     <div>
       <H id={`${id}-h`} class="text-[26px] md:text-[28px]">Today’s Prayer Times</H>
@@ -58,11 +86,14 @@ const jumuahNote = prayer.jumuah.note;
     </tbody>
   </table>
 
-  <div class="mt-3.5 flex flex-wrap justify-between gap-3 bg-maroon text-white rounded-[14px] px-4.5 py-3.5">
-    <div><small class="block text-on-maroon-soft text-[15px]">Every Friday</small><b class="text-[22px]">Jumu’ah</b></div>
+  </>
+  )}
+
+  <div class:list={['mt-3.5 flex flex-wrap justify-between items-center gap-3 rounded-[14px] px-4.5 py-3.5', variant === 'tiles' ? 'jumuah-soft' : 'bg-maroon text-white']}>
+    <div><small class="block j-sub text-[15px]">Every Friday</small><b class="text-[22px]">Jumu’ah</b></div>
     <div class="flex gap-6">
-      <div><small class="block text-on-maroon-soft text-[15px]">Khutbah</small><b class="text-[22px] tabular-nums" data-p="jk">{fmt(toMin(prayer.jumuah.khutbah))}</b></div>
-      <div><small class="block text-on-maroon-soft text-[15px]">Iqamah</small><b class="text-[22px] tabular-nums" data-p="ji">{fmt(toMin(prayer.jumuah.iqamah))}</b></div>
+      <div><small class="block j-sub text-[15px]">Khutbah</small><b class="text-[22px] tabular-nums" data-p="jk">{fmt(toMin(prayer.jumuah.khutbah))}</b></div>
+      <div><small class="block j-sub text-[15px]">Iqamah</small><b class="text-[22px] tabular-nums" data-p="ji">{fmt(toMin(prayer.jumuah.iqamah))}</b></div>
     </div>
   </div>
   {jumuahNote && <p class="mt-2 text-sm"><span class="placeholder-flag">{jumuahNote}</span></p>}
@@ -71,6 +102,20 @@ const jumuahNote = prayer.jumuah.note;
 </section>
 
 <style>
+  .j-sub { color: var(--color-on-maroon-soft); }
+  .jumuah-soft { background: var(--color-tint); color: var(--color-maroon); }
+  .jumuah-soft .j-sub { color: var(--color-muted); }
+  .ptiles { display: grid; gap: 0; border: 1px solid var(--color-line); border-radius: 18px; overflow: hidden; }
+  .ptile { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--color-line-soft); transition: background-color .4s; }
+  .ptile:first-child { border-top: 0; }
+  .ptile.is-next { background: var(--color-tint-row); box-shadow: inset 4px 0 0 var(--color-maroon); }
+  .ptile.is-next b { color: var(--color-maroon); }
+  @media (min-width: 768px) {
+    .ptiles { grid-template-columns: repeat(5, minmax(0, 1fr)); border: 0; gap: 10px; overflow: visible; }
+    .ptile { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 10px; border: 1px solid var(--color-line); border-radius: 16px; padding: 14px; }
+    .ptile:first-child { border-top: 1px solid var(--color-line); }
+    .ptile.is-next { box-shadow: none; border-color: var(--color-maroon); background: var(--color-tint-row); }
+  }
   .prayer-card tr.is-next > * { background: var(--color-tint-row); }
   .prayer-card tr.is-next > th { box-shadow: inset 4px 0 0 var(--color-maroon); }
   .prayer-card .next-tag { display: none; font-size: 13px; font-weight: 700; background: var(--color-maroon); color: #fff; border-radius: 999px; padding: 2px 9px; margin-left: 4px; vertical-align: middle; }
@@ -103,7 +148,7 @@ const jumuahNote = prayer.jumuah.note;
       const rows = dayRows(calcTimes(day, cfg.calc), cfg.iqamah, live);
       const n = nextPrayer(rows, minutesInTz(now, tz));
       for (const r of rows) {
-        const tr = card.querySelector<HTMLTableRowElement>(`tr[data-key="${r.key}"]`);
+        const tr = card.querySelector<HTMLElement>(`[data-key="${r.key}"]`);
         if (!tr) continue;
         tr.classList.toggle('is-next', r.key === n.row.key);
         tr.querySelector('[data-c="adhan"]')!.textContent = fmt(r.adhan);

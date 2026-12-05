@@ -1,0 +1,19 @@
+---
+// Eight-point star lattice (khatam), drawn as a repeating SVG pattern. Purely decorative.
+interface Props { id: string; color?: string; opacity?: number; size?: number; class?: string }
+const { id, color = '#fff', opacity = 0.08, size = 56, class: cls = '' } = Astro.props;
+const s = size, h = s / 2, q = s / 4;
+---
+<svg aria-hidden="true" focusable="false" class:list={['pattern-layer absolute inset-0 w-full h-full pointer-events-none', cls]} style={`opacity:${opacity}`}>
+  <defs>
+    <pattern id={id} width={s} height={s} patternUnits="userSpaceOnUse">
+      <g fill="none" stroke={color} stroke-width="1">
+        <rect x={q} y={q} width={h} height={h} />
+        <rect x={q} y={q} width={h} height={h} transform={`rotate(45 ${h} ${h})`} />
+        <circle cx={h} cy={h} r={s / 9} />
+        <path d={`M0 0L${q} ${q}M${s} 0L${s - q} ${q}M0 ${s}L${q} ${s - q}M${s} ${s}L${s - q} ${s - q}`} />
+      </g>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill={`url(#${id})`} />
+</svg>

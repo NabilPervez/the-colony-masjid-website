@@ -1,12 +1,16 @@
 ---
+import Pattern from './Pattern.astro';
 interface Props { title: string; intro?: string; eyebrow?: string }
 const { title, intro, eyebrow } = Astro.props;
 ---
-<section class="bg-white border-b border-line">
-  <div class="wrap pt-8 pb-8 md:pt-12 md:pb-10 flex flex-col gap-3">
-    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-    <h1 class="text-[34px] md:text-5xl">{title}</h1>
-    {intro && <p class="text-xl text-ink-soft max-w-[48ch]">{intro}</p>}
-    <slot />
+<section class="page-head relative overflow-hidden bg-white border-b border-line">
+  <div class="absolute inset-y-0 right-0 w-[70%] md:w-1/2 [mask-image:linear-gradient(to_left,black,transparent)]" aria-hidden="true">
+    <Pattern id="ph-lattice" color="#680F1F" opacity={0.08} />
+  </div>
+  <div class="wrap relative pt-8 pb-8 md:pt-14 md:pb-12 flex flex-col gap-3">
+    {eyebrow && <p class="eyebrow" data-hero>{eyebrow}</p>}
+    <h1 class="text-[34px] md:text-[52px] leading-[1.05] text-balance" data-hero>{title}</h1>
+    {intro && <p class="text-xl text-ink-soft max-w-[48ch]" data-hero>{intro}</p>}
+    <div class="contents" data-hero-slot><slot /></div>
   </div>
 </section>

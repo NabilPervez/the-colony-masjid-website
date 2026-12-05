@@ -6,31 +6,31 @@ import { mainNav, allPages, isActive } from '../lib/nav';
 import { site, telHref } from '../lib/settings';
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
 ---
-<header class="sticky top-0 z-30 bg-white border-b border-line">
+<header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-line">
   <div class="wrap flex items-center justify-between gap-3 py-2 md:py-3.5">
     <a href="/" class="flex items-center gap-3 no-underline text-ink min-h-12 min-w-0" aria-label="IATC home">
       <Image src={logo} alt="" width={52} height={52} densities={[1, 2]} class="size-11 md:size-13 rounded-lg" loading="eager" />
       <span class="flex flex-col leading-tight">
         <span class="text-xl font-extrabold tracking-wide text-maroon">IATC</span>
-        <span class="hidden sm:block text-sm font-medium text-muted">Islamic Association of The Colony</span>
+        <span class="hidden sm:block lg:hidden xl:block text-sm font-medium text-muted">Islamic Association of The Colony</span>
       </span>
     </a>
 
-    <nav aria-label="Main" class="hidden md:flex flex-wrap items-center gap-1">
+    <nav aria-label="Main" class="hidden lg:flex items-center gap-0.5">
       {mainNav.map((l) => (
         <a href={l.href} aria-current={isActive(l.href, path) ? 'page' : undefined}
-          class="no-underline text-ink hover:bg-tint hover:text-maroon aria-[current=page]:text-maroon aria-[current=page]:bg-tint px-3 py-3 rounded-[10px] text-[17px] font-semibold min-h-12 inline-flex items-center">{l.label}</a>
+          class="no-underline text-ink hover:bg-tint hover:text-maroon aria-[current=page]:text-maroon aria-[current=page]:bg-tint px-3 py-3 rounded-[10px] text-[17px] font-semibold min-h-12 whitespace-nowrap inline-flex items-center">{l.label}</a>
       ))}
       <a href="/donate" class="btn btn-primary ml-1.5 !min-h-12 !py-2.5 !px-5 !text-[17px]">Donate</a>
     </nav>
 
-    <button type="button" class="md:hidden btn btn-outline !min-h-12 !px-3 !text-base shrink-0" data-menu-open aria-haspopup="dialog" aria-controls="menu-sheet">
+    <button type="button" class="lg:hidden btn btn-outline !min-h-12 !px-3 !text-base shrink-0" data-menu-open aria-haspopup="dialog" aria-controls="menu-sheet">
       <Icon name="menu" size={22} /> Menu
     </button>
   </div>
 </header>
 
-<dialog id="menu-sheet" aria-label="All pages" class="md:hidden m-0 h-dvh max-h-none w-full max-w-none bg-white p-0 backdrop:bg-ink/40">
+<dialog id="menu-sheet" aria-label="All pages" class="lg:hidden m-0 h-dvh max-h-none w-full max-w-none bg-white p-0 backdrop:bg-ink/40">
   <div class="wrap flex items-center justify-between py-3 border-b border-line">
     <span class="text-xl font-extrabold text-maroon">Menu</span>
     <button type="button" class="btn btn-outline !min-h-12 !px-4 !text-base" data-menu-close><Icon name="close" size={22} /> Close</button>

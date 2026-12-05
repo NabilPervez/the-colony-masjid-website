@@ -1,7 +1,7 @@
 ---
-// Event/announcement card (F2/F5): text first, flyer thumbnail after.
+// Event/announcement card (F2/F5). Date block + text first; flyer thumbnail after. The whole card is one link.
 import type { FeedItem } from '../lib/content';
-import { whenShort, locationText } from '../lib/eventview';
+import { timeText, locationText } from '../lib/eventview';
 import Flyer from './Flyer.astro';
 import Flag from './Flag.astro';
 interface Props { item: FeedItem; headingLevel?: 'h2' | 'h3' }
@@ -11,14 +11,23 @@ const d = item.entry.data as Record<string, any>;
 const img = d.flyer ?? d.image;
 const imgAlt = d.flyerAlt ?? d.imageAlt;
 const loc = item.kind === 'event' ? locationText(d) : null;
+const at = new Date(`${item.date}T12:00:00Z`);
+const part = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { ...o, timeZone: 'UTC' }).format(at);
+const time = item.kind === 'event' ? timeText(item) : null;
+const when = [item.kind === 'announcement' ? 'Posted' : item.recurrence ? 'Next' : null, part({ weekday: 'long', month: 'long', day: 'numeric' })].filter(Boolean).join(' ');
 ---
-<article class="card flex flex-col gap-2.5 h-full" data-category={item.category} data-date={item.date} data-kind={item.kind}>
-  <span class="chip self-start">{item.category}</span>
-  <H class="text-[23px]"><a href={item.href} class="text-ink no-underline hover:underline">{item.title}</a></H>
-  <p class="font-bold">{whenShort(item)}</p>
-  {item.recurrence && <p class="text-muted -mt-1.5">{item.recurrence}</p>}
-  {loc && <Flag as="p" class="text-ink-soft" text={loc} />}
-  <p class="text-ink-soft">{item.summary}</p>
-  {img && imgAlt && <Flyer src={img} alt={imgAlt} title={item.title} pageUrl={item.href} class="self-start mt-1" />}
-  <a href={item.href} class="tlink mt-auto" aria-label={`Details: ${item.title}`}>Details</a>
+<article class="ecard relative flex gap-4 h-full bg-white rounded-[18px] p-4 md:p-5 border border-line" data-category={item.category} data-date={item.date} data-kind={item.kind}>
+  <div class="dateblock" aria-hidden="true">
+    <span class="text-[13px] font-bold uppercase tracking-wide">{part({ month: 'short' })}</span>
+    <span class="text-[30px] font-extrabold leading-none">{part({ day: 'numeric' })}</span>
+    <span class="text-[13px]">{part({ weekday: 'short' })}</span>
+  </div>
+  <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+    <span class="text-[15px] font-bold text-maroon">{item.category}</span>
+    <H class="text-[21px] leading-tight"><a href={item.href} class="stretched text-ink no-underline">{item.title}</a></H>
+    <p class="text-base text-ink-soft"><span class="sr-only">{when}. </span>{time ?? (item.kind === 'announcement' ? when : '')}{item.recurrence && <span class="text-muted"> · {item.recurrence}</span>}</p>
+    {loc && <Flag as="p" class="text-base text-muted" text={loc} />}
+    <p class="text-base text-ink-soft line-clamp-3">{item.summary}</p>
+    {img && imgAlt && <div class="relative z-[2] self-start mt-1"><Flyer src={img} alt={imgAlt} title={item.title} pageUrl={item.href} /></div>}
+  </div>
 </article>

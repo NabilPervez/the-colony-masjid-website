@@ -121,3 +121,34 @@
   .req { color: var(--color-maroon); }
   .hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 }
+
+/* ---- Design refresh (Dec 2026) ---- */
+@theme {
+  --color-gold: #f3d9a4;
+}
+@layer components {
+  .btn-light { background: #fff; color: var(--color-maroon); border-color: #fff; }
+  .btn-light:hover { background: var(--color-tint); border-color: var(--color-tint); color: var(--color-maroon-dark); }
+  .btn-ghost-light { background: transparent; color: #fff; border-color: rgb(255 255 255 / .55); }
+  .btn-ghost-light:hover { background: rgb(255 255 255 / .12); border-color: #fff; color: #fff; }
+
+  /* Whole-card links: the heading link covers the card; buttons inside sit above it. */
+  .stretched::after { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: 1; }
+  .stretched:focus-visible { outline: none; }
+  .ecard:has(.stretched:focus-visible) { outline: 3px solid var(--color-maroon); outline-offset: 2px; }
+  .ecard, .tile { transition: border-color .2s, box-shadow .25s, transform .25s; }
+  .ecard:hover, .tile:hover { border-color: var(--color-maroon); box-shadow: 0 10px 28px -14px rgb(104 15 31 / .35); transform: translateY(-2px); }
+  .ecard:hover .stretched { color: var(--color-maroon); }
+  .dateblock {
+    flex: none; width: 64px; align-self: flex-start; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 10px 4px; border-radius: 14px; background: var(--color-tint); color: var(--color-maroon);
+  }
+
+  /* Hero band */
+  .hero-band { background: radial-gradient(120% 90% at 85% 0%, #8a1a2e 0%, var(--color-maroon) 45%, var(--color-maroon-dark) 100%); }
+  .hero-ar { font-family: var(--font-arabic); }
+}
+
+/* Motion: content is hidden only while JS motion is pending (class set by an inline head script,
+   removed by the motion module or a 2.5 s failsafe). No JS or reduced motion = always visible. */
+.motion-pending [data-hero], .motion-pending [data-reveal] { opacity: 0; }

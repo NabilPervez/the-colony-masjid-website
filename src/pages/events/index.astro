@@ -15,31 +15,34 @@ const t = today();
   <PageHeader title="Events & Announcements" intro="What’s coming up at the masjid and in the community, plus the latest news." />
 
   <div class="wrap py-8 md:py-10" data-filters data-today={t} data-week={addDays(t, 7)} data-month={addDays(t, 31)}>
-    <div class="flex flex-col gap-3">
-      <div role="group" aria-label="Show" class="flex gap-2 overflow-x-auto pb-1 -mx-5 px-5 md:mx-0 md:px-0 md:flex-wrap">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div role="group" aria-label="Show" class="flex flex-wrap gap-2">
         <button type="button" class="filter" data-range="all" aria-pressed="true">All upcoming</button>
         <button type="button" class="filter" data-range="week" aria-pressed="false">This week</button>
         <button type="button" class="filter" data-range="month" aria-pressed="false">This month</button>
       </div>
-      <div role="group" aria-label="Category" class="flex gap-2 overflow-x-auto pb-1 -mx-5 px-5 md:mx-0 md:px-0 md:flex-wrap">
-        <button type="button" class="filter" data-cat="" aria-pressed="true">All categories</button>
-        {cats.map((c) => <button type="button" class="filter" data-cat={c} aria-pressed="false">{c}</button>)}
-      </div>
+      <label class="flex items-center gap-3 font-bold">
+        <span>Category</span>
+        <select class="input !min-h-12 !w-auto max-w-full !py-2 !text-[17px]" data-catsel>
+          <option value="">All categories</option>
+          {cats.map((c) => <option value={c}>{c}</option>)}
+        </select>
+      </label>
     </div>
     <p class="sr-only" role="status" aria-live="polite" data-count></p>
 
-    <section aria-labelledby="ev-h" class="mt-8">
+    <section aria-labelledby="ev-h" class="mt-8" data-reveal>
       <h2 id="ev-h" class="text-[28px] md:text-[32px] mb-4">Upcoming events</h2>
-      <ul class="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))]" data-list="events">
+      <ul class="grid gap-4 md:gap-5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))]" data-list="events">
         {events.map((i) => <li><EventCard item={i} /></li>)}
       </ul>
       <p class="card text-muted" data-empty="events" hidden>No upcoming events match. Try “All upcoming”.</p>
       {events.length === 0 && <p class="card text-muted">No upcoming events right now. Check back soon.</p>}
     </section>
 
-    <section aria-labelledby="news-h" class="mt-12" data-news>
+    <section aria-labelledby="news-h" class="mt-12" data-news data-reveal>
       <h2 id="news-h" class="text-[28px] md:text-[32px] mb-4">Announcements</h2>
-      <ul class="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))]" data-list="news">
+      <ul class="grid gap-4 md:gap-5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))]" data-list="news">
         {news.map((i) => <li><EventCard item={i} /></li>)}
       </ul>
       <p class="card text-muted" data-empty="news" hidden>No announcements in this category.</p>
@@ -86,8 +89,9 @@ const t = today();
       if (!b) return;
       const group = b.parentElement!;
       group.querySelectorAll('.filter').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      if (b.dataset.range) range = b.dataset.range; else cat = b.dataset.cat ?? '';
+      range = b.dataset.range ?? 'all';
       apply();
     });
+    root.querySelector<HTMLSelectElement>('[data-catsel]')?.addEventListener('change', (e) => { cat = (e.target as HTMLSelectElement).value; apply(); });
   }
 </script>
