@@ -1,0 +1,24 @@
+---
+// Event/announcement card (F2/F5): text first, flyer thumbnail after.
+import type { FeedItem } from '../lib/content';
+import { whenShort, locationText } from '../lib/eventview';
+import Flyer from './Flyer.astro';
+import Flag from './Flag.astro';
+interface Props { item: FeedItem; headingLevel?: 'h2' | 'h3' }
+const { item, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const d = item.entry.data as Record<string, any>;
+const img = d.flyer ?? d.image;
+const imgAlt = d.flyerAlt ?? d.imageAlt;
+const loc = item.kind === 'event' ? locationText(d) : null;
+---
+<article class="card flex flex-col gap-2.5 h-full" data-category={item.category} data-date={item.date} data-kind={item.kind}>
+  <span class="chip self-start">{item.category}</span>
+  <H class="text-[23px]"><a href={item.href} class="text-ink no-underline hover:underline">{item.title}</a></H>
+  <p class="font-bold">{whenShort(item)}</p>
+  {item.recurrence && <p class="text-muted -mt-1.5">{item.recurrence}</p>}
+  {loc && <Flag as="p" class="text-ink-soft" text={loc} />}
+  <p class="text-ink-soft">{item.summary}</p>
+  {img && imgAlt && <Flyer src={img} alt={imgAlt} title={item.title} pageUrl={item.href} class="self-start mt-1" />}
+  <a href={item.href} class="tlink mt-auto" aria-label={`Details: ${item.title}`}>Details</a>
+</article>

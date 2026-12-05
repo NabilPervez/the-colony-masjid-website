@@ -1,0 +1,94 @@
+---
+// One shared full-screen flyer viewer (F2): pinch/tap to zoom, swipe down to close, Esc on desktop,
+// Download, and Share (Web Share with the image + link, falling back to copy link).
+import Icon from './Icon.astro';
+---
+<dialog id="lightbox" aria-labelledby="lb-title" class="m-0 h-dvh max-h-none w-full max-w-none bg-ink p-0 text-white backdrop:bg-ink">
+  <div class="flex h-full flex-col">
+    <div class="flex items-center justify-between gap-2 px-3 py-2" style="padding-top: max(8px, env(safe-area-inset-top))">
+      <p id="lb-title" class="truncate text-lg font-bold"></p>
+      <button type="button" class="btn !min-h-12 !px-4 !text-base !border-white bg-white text-maroon" data-lb-close><Icon name="close" size={20} /> Close</button>
+    </div>
+    <div class="lb-stage relative flex-1 overflow-auto touch-pan-x touch-pan-y" data-lb-stage>
+      <img alt="" class="lb-img mx-auto block max-h-full max-w-full object-contain" data-lb-img decoding="async" />
+    </div>
+    <p class="sr-only" data-lb-alt></p>
+    <div class="flex flex-wrap justify-center gap-3 px-3 py-3" style="padding-bottom: max(12px, env(safe-area-inset-bottom))">
+      <button type="button" class="btn !min-h-12 !border-white bg-transparent text-white" data-lb-zoom aria-pressed="false"><Icon name="zoom" size={20} /> Zoom</button>
+      <a class="btn !min-h-12 !border-white bg-transparent text-white hover:text-white" data-lb-download download><Icon name="download" size={20} /> Download</a>
+      <button type="button" class="btn !min-h-12 !border-white bg-white text-maroon" data-lb-share><Icon name="share" size={20} /> Share</button>
+    </div>
+    <p class="sr-only" role="status" aria-live="polite" data-lb-status></p>
+  </div>
+</dialog>
+
+<style>
+  .lb-stage.zoomed .lb-img { max-width: none; max-height: none; width: 200%; }
+  @media (min-width: 768px) { .lb-stage.zoomed .lb-img { width: auto; } }
+</style>
+
+<script>
+  const dlg = document.getElementById('lightbox') as HTMLDialogElement | null;
+  if (dlg) {
+    const q = <T extends HTMLElement>(s: string) => dlg.querySelector<T>(s)!;
+    const img = q<HTMLImageElement>('[data-lb-img]');
+    const stage = q('[data-lb-stage]');
+    const zoom = q<HTMLButtonElement>('[data-lb-zoom]');
+    const status = q('[data-lb-status]');
+    let current: DOMStringMap = {};
+    let opener: HTMLElement | null = null;
+
+    const setZoom = (on: boolean) => { stage.classList.toggle('zoomed', on); zoom.setAttribute('aria-pressed', String(on)); };
+
+    document.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-lightbox]');
+      if (!btn) return;
+      opener = btn;
+      current = btn.dataset;
+      img.src = current.lightbox!;
+      img.alt = current.alt || '';
+      q('#lb-title').textContent = current.title || 'Flyer';
+      q('[data-lb-alt]').textContent = current.alt || '';
+      const a = q<HTMLAnchorElement>('[data-lb-download]');
+      a.href = current.download || current.lightbox!;
+      a.setAttribute('download', current.filename || 'flyer.jpg');
+      setZoom(false);
+      status.textContent = '';
+      dlg.showModal();
+    });
+
+    q('[data-lb-close]').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('close', () => { img.removeAttribute('src'); opener?.focus(); });
+    zoom.addEventListener('click', () => setZoom(!stage.classList.contains('zoomed')));
+    img.addEventListener('dblclick', () => setZoom(!stage.classList.contains('zoomed')));
+
+    // Swipe down to close (only when not zoomed).
+    let y0: number | null = null;
+    stage.addEventListener('touchstart', (e) => { y0 = e.touches.length === 1 && !stage.classList.contains('zoomed') ? e.touches[0].clientY : null; }, { passive: true });
+    stage.addEventListener('touchend', (e) => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 90) dlg.close(); y0 = null; }, { passive: true });
+
+    q('[data-lb-share]').addEventListener('click', async () => {
+      const url = current.share || location.href;
+      const title = current.title || document.title;
+      try {
+        if (navigator.share) {
+          let files: File[] | undefined;
+          try {
+            const blob = await (await fetch(current.download || current.lightbox!)).blob();
+            const f = new File([blob], current.filename || 'flyer.jpg', { type: blob.type || 'image/jpeg' });
+            if (navigator.canShare?.({ files: [f] })) files = [f];
+          } catch {}
+          await navigator.share(files ? { title, text: `${title}: ${url}`, files } : { title, url });
+          return;
+        }
+        await navigator.clipboard.writeText(url);
+        status.textContent = 'Link copied';
+        q('[data-lb-share]').lastChild!.textContent = ' Link copied';
+      } catch (err) {
+        if ((err as DOMException)?.name !== 'AbortError') {
+          window.prompt('Copy this link', url);
+        }
+      }
+    });
+  }
+</script>

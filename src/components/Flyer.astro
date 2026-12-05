@@ -1,0 +1,22 @@
+---
+// F2: flyer thumbnail (text always comes first, elsewhere) that opens the shared lightbox.
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Icon from './Icon.astro';
+interface Props { src: ImageMetadata; alt: string; title: string; pageUrl?: string; size?: 'thumb' | 'large'; class?: string }
+const { src, alt, title, pageUrl, size = 'thumb', class: cls } = Astro.props;
+const full = await getImage({ src, width: Math.min(src.width, 1600), format: 'webp' });
+const dl = await getImage({ src, width: Math.min(src.width, 2000), format: 'jpg' });
+const fileName = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-flyer.jpg';
+const share = pageUrl ? new URL(pageUrl, Astro.site).href : undefined;
+---
+<button type="button" class:list={['flyer-thumb group relative block rounded-xl border border-line bg-white p-1 cursor-zoom-in', cls]}
+  data-lightbox={full.src} data-download={dl.src} data-filename={fileName} data-alt={alt} data-title={title} data-share={share}
+  aria-label={`View flyer full screen: ${alt}`}>
+  {size === 'thumb'
+    ? <Image src={src} alt={alt} widths={[120, 240]} sizes="120px" class="h-[120px] w-auto rounded-lg object-contain" />
+    : <Image src={src} alt={alt} widths={[360, 560, 800]} sizes="(min-width: 768px) 400px, 100vw" class="w-full h-auto rounded-lg" />}
+  <span class="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-sm font-bold text-maroon border border-line">
+    <Icon name="zoom" size={16} /> View
+  </span>
+</button>

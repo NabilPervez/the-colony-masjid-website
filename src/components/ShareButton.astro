@@ -1,0 +1,25 @@
+---
+// D4 share: Web Share API, falling back to copying the link.
+import Icon from './Icon.astro';
+interface Props { url: string; title: string; text?: string; class?: string }
+const { url, title, text, class: cls } = Astro.props;
+const abs = new URL(url, Astro.site).href;
+---
+<button type="button" class:list={['btn btn-outline', cls]} data-share-url={abs} data-share-title={title} data-share-text={text}>
+  <Icon name="share" size={20} /> <span>Share</span>
+</button>
+<script>
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-share-url]')) {
+    b.addEventListener('click', async () => {
+      const { shareUrl: url, shareTitle: title, shareText: text } = b.dataset;
+      try {
+        if (navigator.share) { await navigator.share({ title, text, url }); return; }
+        await navigator.clipboard.writeText(url!);
+        b.querySelector('span')!.textContent = 'Link copied';
+        b.setAttribute('aria-live', 'polite');
+      } catch (e) {
+        if ((e as DOMException)?.name !== 'AbortError') window.prompt('Copy this link', url);
+      }
+    });
+  }
+</script>

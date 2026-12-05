@@ -1,10 +1,93 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import EventCard from '../../components/EventCard.astro';
 import { feed } from '../../lib/content';
+import { today, addDays } from '../../lib/dates';
+
 const items = await feed();
+const events = items.filter((i) => i.kind === 'event');
+const news = items.filter((i) => i.kind === 'announcement');
+const cats = [...new Set(items.map((i) => i.category))];
+const t = today();
 ---
-<Base title="Events & Announcements" description="Upcoming events and announcements at IATC.">
-  <PageHeader title="Events & Announcements" />
-  <div class="wrap py-10"><ul class="flex flex-col gap-4">{items.map((i) => <li class="card"><a href={i.href}><h2 class="text-2xl">{i.title}</h2></a><p>{i.date} {i.recurrence}</p><p>{i.summary}</p></li>)}</ul></div>
+<Base title="Events & Announcements" description="Upcoming events, community programs and news from the Islamic Association of The Colony: food distribution, Sunday School, classes and new masjid construction updates.">
+  <PageHeader title="Events & Announcements" intro="What’s coming up at the masjid and in the community, plus the latest news." />
+
+  <div class="wrap py-8 md:py-10" data-filters data-today={t} data-week={addDays(t, 7)} data-month={addDays(t, 31)}>
+    <div class="flex flex-col gap-3">
+      <div role="group" aria-label="Show" class="flex gap-2 overflow-x-auto pb-1 -mx-5 px-5 md:mx-0 md:px-0 md:flex-wrap">
+        <button type="button" class="filter" data-range="all" aria-pressed="true">All upcoming</button>
+        <button type="button" class="filter" data-range="week" aria-pressed="false">This week</button>
+        <button type="button" class="filter" data-range="month" aria-pressed="false">This month</button>
+      </div>
+      <div role="group" aria-label="Category" class="flex gap-2 overflow-x-auto pb-1 -mx-5 px-5 md:mx-0 md:px-0 md:flex-wrap">
+        <button type="button" class="filter" data-cat="" aria-pressed="true">All categories</button>
+        {cats.map((c) => <button type="button" class="filter" data-cat={c} aria-pressed="false">{c}</button>)}
+      </div>
+    </div>
+    <p class="sr-only" role="status" aria-live="polite" data-count></p>
+
+    <section aria-labelledby="ev-h" class="mt-8">
+      <h2 id="ev-h" class="text-[28px] md:text-[32px] mb-4">Upcoming events</h2>
+      <ul class="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))]" data-list="events">
+        {events.map((i) => <li><EventCard item={i} /></li>)}
+      </ul>
+      <p class="card text-muted" data-empty="events" hidden>No upcoming events match. Try “All upcoming”.</p>
+      {events.length === 0 && <p class="card text-muted">No upcoming events right now. Check back soon.</p>}
+    </section>
+
+    <section aria-labelledby="news-h" class="mt-12" data-news>
+      <h2 id="news-h" class="text-[28px] md:text-[32px] mb-4">Announcements</h2>
+      <ul class="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))]" data-list="news">
+        {news.map((i) => <li><EventCard item={i} /></li>)}
+      </ul>
+      <p class="card text-muted" data-empty="news" hidden>No announcements in this category.</p>
+    </section>
+  </div>
 </Base>
+
+<style>
+  .filter {
+    flex: none; min-height: 44px; padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 16px;
+    border: 1.5px solid var(--color-line); background: #fff; color: var(--color-ink); cursor: pointer; white-space: nowrap;
+  }
+  .filter[aria-pressed='true'] { background: var(--color-maroon); border-color: var(--color-maroon); color: #fff; }
+  .filter:hover { border-color: var(--color-maroon); }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-filters]');
+  if (root) {
+    let range = 'all', cat = '';
+    const { today: t, week, month } = root.dataset;
+    const apply = () => {
+      let shown = 0;
+      for (const li of root.querySelectorAll<HTMLElement>('[data-list] > li')) {
+        const a = li.firstElementChild as HTMLElement;
+        const d = a.dataset.date!;
+        const inRange = a.dataset.kind !== 'event' || range === 'all' || (range === 'week' ? d <= week! : d <= month!) && d >= t!;
+        const ok = (!cat || a.dataset.category === cat) && inRange;
+        li.hidden = !ok;
+        if (ok) shown++;
+      }
+      for (const k of ['events', 'news']) {
+        const list = root.querySelector(`[data-list="${k}"]`)!;
+        const any = [...list.children].some((c) => !(c as HTMLElement).hidden);
+        const empty = root.querySelector<HTMLElement>(`[data-empty="${k}"]`)!;
+        empty.hidden = any || list.children.length === 0;
+      }
+      // Time filters only apply to dated events; hide announcements while one is active.
+      root.querySelector<HTMLElement>('[data-news]')!.hidden = range !== 'all';
+      root.querySelector('[data-count]')!.textContent = `${shown} item${shown === 1 ? '' : 's'} shown`;
+    };
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.filter');
+      if (!b) return;
+      const group = b.parentElement!;
+      group.querySelectorAll('.filter').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      if (b.dataset.range) range = b.dataset.range; else cat = b.dataset.cat ?? '';
+      apply();
+    });
+  }
+</script>

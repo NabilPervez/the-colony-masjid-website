@@ -1,16 +1,109 @@
 ---
 import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import PageHeader from '../../components/PageHeader.astro';
+import Flyer from '../../components/Flyer.astro';
+import Flag from '../../components/Flag.astro';
+import Icon from '../../components/Icon.astro';
+import ShareButton from '../../components/ShareButton.astro';
+import { eventHref, type FeedItem } from '../../lib/content';
+import { today } from '../../lib/dates';
+import { dateOnly, isExpired, nextOccurrence, recurrenceText } from '../../lib/recurrence';
+import { whenLong, locationText, mapQuery } from '../../lib/eventview';
+import { site, fullAddress, mapsHref, telHref } from '../../lib/settings';
+
 export async function getStaticPaths() {
   const ev = await getCollection('events', (e) => !e.data.draft);
   const an = await getCollection('announcements', (a) => !a.data.draft);
   return [...ev, ...an].map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
+
 const { entry } = Astro.props;
 const { Content } = await render(entry);
+const t = today();
+const isEvent = entry.collection === 'events';
+const d = entry.data as Record<string, any>;
+const next = isEvent ? nextOccurrence(d as any, t) : null;
+const past = isEvent ? next === null || isExpired(d as any, t) : isExpired({ expires: d.expires }, t);
+const item: FeedItem = {
+  kind: isEvent ? 'event' : 'announcement', id: entry.id, href: eventHref(entry.id), title: d.title, category: d.category,
+  summary: d.summary, featured: d.featured, recurrence: isEvent ? recurrenceText(d as any) : null, entry: entry as any,
+  date: isEvent ? (next ?? dateOnly(d.start.toISOString())) : dateOnly(d.date),
+};
+// For past one-off events show their real date (start in Central time), not today.
+if (isEvent && !next) item.date = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(d.start);
+const img = d.flyer ?? d.image;
+const imgAlt = d.flyerAlt ?? d.imageAlt;
+const loc = isEvent ? locationText(d) : null;
+const mapQ = isEvent ? mapQuery(d, fullAddress, site.newMasjidAddress) : null;
+const mapLooksReal = mapQ && !/\[(CONFIRM|ADD)/.test(mapQ);
+const contactIsEmail = d.contact?.match(/[\w.+-]+@[\w-]+\.[\w.]+/)?.[0];
+const contactIsPhone = d.contact?.match(/\d{3}-\d{3}-\d{4}/)?.[0];
 ---
-<Base title={entry.data.title} description={entry.data.summary}>
-  <PageHeader title={entry.data.title} intro={entry.data.summary} />
-  <div class="wrap py-10 prose-iatc"><Content /></div>
+<Base title={d.title} description={d.summary} image={img} imageAlt={imgAlt} type={isEvent ? 'event' : 'article'} noindex={past}>
+  <article>
+    <header class="bg-white border-b border-line">
+      <div class="wrap py-8 md:py-12 flex flex-col gap-3 max-w-[860px]">
+        <nav aria-label="Breadcrumb" class="text-base"><a href="/events" class="tlink !min-h-11">← Events &amp; Announcements</a></nav>
+        <span class="chip self-start">{d.category}</span>
+        <h1 class="text-[32px] md:text-5xl">{d.title}</h1>
+        {past && <p class="rounded-xl bg-tint text-maroon font-bold px-4 py-3" role="note">{isEvent ? 'This event has passed.' : 'This announcement is archived.'}</p>}
+        <p class="text-xl text-ink-soft">{d.summary}</p>
+      </div>
+    </header>
+
+    <div class="wrap py-8 md:py-12 grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,380px)] md:items-start max-w-[1100px]">
+      <div class="flex flex-col gap-6 min-w-0">
+        <dl class="card grid gap-4">
+          <div>
+            <dt class="eyebrow">{isEvent ? (item.recurrence && !past ? 'Next date' : 'When') : 'Posted'}</dt>
+            <dd class="text-xl font-bold">{whenLong(item).replace(/^Posted /, '')}</dd>
+            {item.recurrence && <dd class="text-ink-soft">{item.recurrence}</dd>}
+          </div>
+          {loc && (
+            <div>
+              <dt class="eyebrow">Where</dt>
+              <dd class="text-lg"><Flag text={loc} /></dd>
+              {mapLooksReal && <dd><a class="tlink" href={mapsHref(mapQ!)}>Get directions</a></dd>}
+            </div>
+          )}
+          {d.contact && (
+            <div>
+              <dt class="eyebrow">Contact</dt>
+              <dd class="text-lg">
+                {contactIsEmail ? <>{d.contact.replace(contactIsEmail, '')}<a href={`mailto:${contactIsEmail}`} class="font-bold">{contactIsEmail}</a></>
+                  : contactIsPhone ? <a href={telHref(contactIsPhone)} class="font-bold">{d.contact}</a> : <Flag text={d.contact} />}
+              </dd>
+            </div>
+          )}
+        </dl>
+
+        <div class="flex flex-wrap gap-3">
+          {d.ctaUrl && !past && <a class="btn btn-primary" href={d.ctaUrl} rel="noopener">{d.ctaLabel ?? 'Learn more'}</a>}
+          {isEvent && !past && <a class="btn btn-outline" href={`/events/${entry.id}.ics`} download={`${entry.id}.ics`}><Icon name="plus" size={20} /> Add to calendar</a>}
+          <ShareButton url={eventHref(entry.id)} title={d.title} text={d.summary} />
+        </div>
+
+        <div class="prose-iatc text-lg"><Content /></div>
+
+        {d.gallery?.length > 0 && (
+          <section aria-labelledby="gal-h">
+            <h2 id="gal-h" class="text-2xl mb-3">Photos</h2>
+            <ul class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {d.gallery.map((g: any, i: number) => (
+                <li><Image src={g} alt={`${d.galleryAlt ?? d.title} (photo ${i + 1} of ${d.gallery.length})`} widths={[240, 480]} sizes="(min-width: 640px) 220px, 45vw" class="aspect-[4/3] w-full rounded-xl object-cover" /></li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+
+      {img && imgAlt && (
+        <aside aria-label="Flyer" class="flex flex-col gap-2">
+          <Flyer src={img} alt={imgAlt} title={d.title} pageUrl={eventHref(entry.id)} size="large" />
+          <p class="text-sm text-muted">Tap the flyer to zoom, download or share. Everything on it is written out on this page.</p>
+        </aside>
+      )}
+    </div>
+  </article>
 </Base>

@@ -1,0 +1,7 @@
+---
+// Renders text with any [CONFIRM …]/[ADD …] placeholder highlighted.
+import { flagPlaceholders } from '../lib/text';
+interface Props { text?: string | null; as?: string; class?: string }
+const { text, as: Tag = 'span', class: cls } = Astro.props;
+---
+{text && <Tag class={cls} set:html={flagPlaceholders(text)} />}

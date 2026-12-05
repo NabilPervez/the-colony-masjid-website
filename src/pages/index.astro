@@ -1,12 +1,116 @@
 ---
+// Home (F4). Phone order: welcome → prayer → coming up → this week → donate → at the masjid → find us.
 import Base from '../layouts/Base.astro';
-import { comingUp } from '../lib/content';
-import { home, site } from '../lib/settings';
-const items = await comingUp();
+import PrayerCard from '../components/PrayerCard.astro';
+import EventCard from '../components/EventCard.astro';
+import Icon from '../components/Icon.astro';
+import Flag from '../components/Flag.astro';
+import { comingUp, activePrograms, weekRows } from '../lib/content';
+import { home, site, fullAddress, mapsHref, telHref } from '../lib/settings';
+
+const items = await comingUp(3);
+const programs = await activePrograms();
+const week = weekRows(programs);
+const show = (s: string) => home.sections.includes(s);
+const teacher = programs.map((p) => p.data.teacher).find((t) => t && /Zafar Anjum/.test(t));
 ---
-<Base title={site.name} description={site.tagline}>
-  <div class="wrap py-10">
-    <h1 class="text-4xl">{home.heroTitle}</h1>
-    <ul class="mt-6 flex flex-col gap-4">{items.map((i) => <li class="card"><a href={i.href}>{i.title}</a> · {i.date}</li>)}</ul>
-  </div>
+<Base title={site.name} description={`${site.tagline} Daily prayer and iqamah times, Jumu'ah, classes, Sunday School, events and the new masjid project in The Colony, TX.`}>
+  <section class="hero relative overflow-hidden bg-white border-b border-line">
+    <svg aria-hidden="true" width="420" height="420" viewBox="0 0 100 100" class="absolute -right-[120px] -top-[120px] opacity-[0.07] pointer-events-none">
+      <g fill="none" stroke="#680F1F" stroke-width="1.2"><rect x="20" y="20" width="60" height="60" /><rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)" /><circle cx="50" cy="50" r="18" /><rect x="32" y="32" width="36" height="36" /><rect x="32" y="32" width="36" height="36" transform="rotate(45 50 50)" /></g>
+    </svg>
+    <div class="wrap relative pt-3 pb-8 md:pt-12 md:pb-14 grid gap-4 md:gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)] lg:items-start">
+      <div class="flex flex-col gap-2 md:gap-5 md:pt-3">
+        <p lang="ar" dir="rtl" class="text-xl md:text-[26px] text-maroon text-left leading-none">{home.heroGreetingArabic}</p>
+        <h1 class="text-[28px] leading-[1.1] md:text-[clamp(36px,5vw,52px)]">{home.heroTitle}</h1>
+        <p class="text-[17px] md:text-[21px] text-ink-soft max-w-[36ch] leading-snug">{home.heroText}</p>
+        <div class="flex gap-3 mt-1">
+          <a class="btn btn-primary flex-1 sm:flex-none !min-h-12 md:!min-h-[52px]" href="/prayer-times">Prayer Times</a>
+          <a class="btn btn-outline flex-1 sm:flex-none !min-h-12 md:!min-h-[52px]" href="/donate">Donate</a>
+        </div>
+      </div>
+      {show('prayer') && <PrayerCard id="home-prayer"><a href="/prayer-times" class="tlink mt-1">Monthly timetable</a></PrayerCard>}
+    </div>
+  </section>
+
+  {show('comingUp') && items.length > 0 && (
+    <section aria-labelledby="up-h" class="wrap pt-12 md:pt-14 pb-6">
+      <div class="flex flex-wrap justify-between items-end gap-3 mb-5">
+        <h2 id="up-h" class="text-[28px] md:text-[34px]">Coming up</h2>
+        <a href="/events" class="tlink">See all events</a>
+      </div>
+      <ul class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))]">
+        {items.map((i) => <li><EventCard item={i} /></li>)}
+      </ul>
+    </section>
+  )}
+
+  {show('thisWeek') && week.length > 0 && (
+    <section aria-labelledby="wk-h" class="wrap pt-8 pb-6">
+      <h2 id="wk-h" class="text-[28px] md:text-[30px] mb-5">This week</h2>
+      <div class="bg-white border border-line rounded-[18px] overflow-hidden">
+        <dl>
+          {week.map((r, i) => (
+            <div class:list={['flex flex-wrap gap-x-4 gap-y-1 px-5 py-4', i < week.length - 1 && 'border-b border-line-soft']}>
+              <dt class="basis-[150px] font-extrabold text-maroon">{r.day}</dt>
+              <dd class="flex-1 min-w-[min(100%,260px)] flex flex-col">
+                {r.items.map((it) => <span><b class="font-semibold">{it.title}</b> · {it.when}</span>)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <a href="/classes" class="tlink mt-2">{teacher ? `All classes with ${teacher}` : 'All classes'}</a>
+    </section>
+  )}
+
+  {show('donate') && (
+    <section aria-labelledby="dn-h" class="wrap my-8">
+      <div class="bg-maroon text-white rounded-3xl px-6 py-9 md:px-8 md:py-10 flex flex-wrap gap-7 items-center justify-between">
+        <div class="flex-1 min-w-[min(100%,420px)] flex flex-col gap-2.5">
+          <h2 id="dn-h" class="text-[28px] md:text-[32px]">{home.donateBand.title}</h2>
+          <p class="text-lg md:text-xl text-[#F8E9EC]">{home.donateBand.text}</p>
+          <p class="text-base text-on-maroon-soft">501(c)(3) tax-exempt · Fed Tax ID {site.taxId}</p>
+        </div>
+        <div class="flex flex-wrap gap-3 w-full sm:w-auto">
+          <a class="btn flex-1 sm:flex-none bg-white text-maroon border-white hover:bg-tint hover:text-maroon" href="/donate">Donate</a>
+          <a class="btn flex-1 sm:flex-none text-white border-on-maroon-soft hover:bg-maroon-dark hover:text-white" href="/new-masjid">See progress</a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {show('atTheMasjid') && (
+    <section aria-labelledby="sv-h" class="wrap pt-8 pb-6">
+      <h2 id="sv-h" class="text-[28px] md:text-[30px] mb-5">At the Masjid</h2>
+      <ul class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))]">
+        {[
+          { href: '/classes/sunday-school', t: 'IATC Sunday School', d: programs.find((p) => p.data.audience === 'children')?.data.description?.split('. ')[0] + '.' },
+          { href: '/classes', t: 'Classes', d: 'Tajweed, Tafseer, Adhan and Iqamah, Qur’an and Arabic classes, Dars Hadith and a monthly Sisters Halaqa.' },
+          { href: '/community', t: 'Community Service', d: 'Monthly food distribution with partners in The Colony, and winter drives of blankets, comforters and jackets.' },
+          { href: '/visit', t: 'Visit & Contact', d: `${fullAddress} · ${site.phone}` },
+        ].map((c) => (
+          <li class="h-full">
+            <a href={c.href} class="card no-underline text-ink hover:border-maroon flex flex-col gap-2 h-full">
+              <span class="text-[22px] font-extrabold text-maroon">{c.t}</span><span>{c.d}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {show('findUs') && (
+    <section aria-labelledby="find-h" class="wrap pt-8 pb-14">
+      <div class="card flex flex-col gap-3 max-w-[640px]">
+        <h2 id="find-h" class="text-[26px]">Find us</h2>
+        <address class="not-italic text-lg">{site.address.line1}<br />{site.address.city}, {site.address.state} {site.address.zip}</address>
+        <Flag as="p" class="text-base" text={site.visitAddressNote} />
+        <div class="flex flex-wrap gap-3">
+          <a class="btn btn-primary flex-1 sm:flex-none" href={mapsHref(fullAddress)} data-maps={fullAddress}><Icon name="pin" size={20} /> Get directions</a>
+          <a class="btn btn-outline flex-1 sm:flex-none" href={telHref(site.phone)}><Icon name="phone" size={20} /> Call {site.phone}</a>
+        </div>
+      </div>
+    </section>
+  )}
 </Base>

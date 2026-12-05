@@ -16,7 +16,8 @@ for (const file of walk(root)) {
   const text = readFileSync(file, 'utf8')
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<script[\s\S]*?<\/script>/g, '')
-    .replace(/<[^>]+>/g, ' ');
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&');
   for (const m of text.matchAll(/\[(CONFIRM|ADD)[^\]]*\]/g)) hits.push(`${relative(root, file)}: ${m[0].replace(/\s+/g, ' ')}`);
 }
 const unique = [...new Set(hits)];

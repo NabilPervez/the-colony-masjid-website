@@ -64,3 +64,21 @@ export async function comingUp(n = 3, on: YMD = today()) {
 export async function activePrograms() {
   return (await getCollection('programs', (p) => p.data.active)).sort((a, b) => a.data.order - b.data.order);
 }
+
+const DAY_RE = '(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)';
+const PURE_DAYS = new RegExp(`^Every ${DAY_RE}((, | and )${DAY_RE})*$`);
+
+/** Schedule text without a leading "Every Monday, Wednesday and Friday" (the row already says the day). */
+export function scheduleForDayRow(schedule: string): string {
+  const parts = schedule.split(' · ');
+  return (PURE_DAYS.test(parts[0]) ? parts.slice(1) : parts).join(' · ');
+}
+
+/** Home "This week": programs grouped by weekday, Sunday first, empty days dropped. */
+export function weekRows(programs: { data: { title: string; schedule: string; days: string[] } }[]) {
+  const names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const keys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  return keys
+    .map((k, i) => ({ day: names[i], items: programs.filter((p) => p.data.days.includes(k)).map((p) => ({ title: p.data.title, when: scheduleForDayRow(p.data.schedule) })) }))
+    .filter((r) => r.items.length);
+}
