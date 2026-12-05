@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IATC Website Questions</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: respectful, plain, large print for a quick talk on a phone
+   IDEA: a one-page agenda handed to the imam
+   PICTURE: the numbered list itself, each question a card with a write-in answer line
+   COLOUR and TYPE: masjid green and white, Figtree, 18px body
+   LAYOUT: one calm column, must-answer first, then the smaller ones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1714);--ink:light-dark(#14201b,#eef3f0);--mut:light-dark(#4d5c55,#a9b8b0);--card:light-dark(#f1f6f3,#18241f);--g:light-dark(#0b6b45,#5fd19c);--line:light-dark(#d5e2db,#2a3a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--g);color:light-dark(#fff,#0f1714);padding:28px max(5vw,18px) 24px}
+h1{font-size:32px;line-height:1.1;margin:0 0 8px;text-wrap:balance;font-weight:800}
+header p{margin:0;font-size:17px}
+main{max-width:680px;margin:0 auto;padding:8px max(5vw,18px) 40px}
+h2{font-size:22px;margin:28px 0 6px}
+.note{color:var(--mut);font-size:16px;margin:0 0 14px}
+ol{list-style:none;padding:0;margin:0;counter-reset:q}
+li{counter-increment:q;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px 60px;margin:0 0 12px;position:relative}
+li::before{content:counter(q);position:absolute;left:14px;top:14px;width:34px;height:34px;border-radius:50%;background:var(--g);color:light-dark(#fff,#0f1714);font-weight:800;display:grid;place-items:center;font-size:17px}
+ol.more{counter-reset:q 8}
+.q{font-weight:600;margin:0}
+.why{color:var(--mut);font-size:16px;margin:6px 0 0}
+.ans{margin-top:10px;width:100%;font:16px Figtree,system-ui,sans-serif;padding:10px 12px;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.ans:focus{outline:3px solid var(--g);outline-offset:1px}
+footer{color:var(--mut);font-size:15px;margin-top:24px}
+</style></head><body>
+<header><h1>New IATC website: questions before launch</h1>
+<p>The site is built. These answers are the last step before it can go live at iatcus.org.</p></header>
+<main>
+<h2>Must answer before launch</h2>
+<p class="note">Each of these shows a "please confirm" box on the site today.</p>
+<ol>
+<li><p class="q">Which address should visitors use today?</p><p class="why">5201 South Colony Blvd., Suite 535, or the new masjid at 4803 South Colony Blvd.?</p><textarea class="ans" aria-label="Answer 1"></textarea></li>
+<li><p class="q">Jumu'ah: is 1:45 PM the khutbah and 2:10 PM the iqamah?</p><p class="why">Shown on the home and prayer pages.</p><textarea class="ans" aria-label="Answer 2"></textarea></li>
+<li><p class="q">Food Distribution: when is the next one, and where?</p><textarea class="ans" aria-label="Answer 3"></textarea></li>
+<li><p class="q">New masjid: what is the fundraising goal, how much has been raised, and when is the target opening?</p><p class="why">Plus any milestones you'd like shown on the New Masjid page.</p><textarea class="ans" aria-label="Answer 4"></textarea></li>
+<li><p class="q">Sponsors: do you have sponsor logos to show, or should that section be removed?</p><textarea class="ans" aria-label="Answer 5"></textarea></li>
+<li><p class="q">When did the city officials visit?</p><p class="why">For the photos from that visit.</p><textarea class="ans" aria-label="Answer 6"></textarea></li>
+<li><p class="q">Where was the December 2025 drive held?</p><textarea class="ans" aria-label="Answer 7"></textarea></li>
+<li><p class="q">When was Sunday School registration first announced?</p><textarea class="ans" aria-label="Answer 8"></textarea></li>
+</ol>
+
+<h2>Needed to run the site</h2>
+<p class="note">Nothing visible depends on these, but the site can't work properly without them.</p>
+<ol class="more">
+<li><p class="q">Are all five programs still running?</p><p class="why">Including Monday's Qur'an Classes and Dars Hadith.</p><textarea class="ans" aria-label="Answer 9"></textarea></li>
+<li><p class="q">What should we call the venue: "The Colony Masjid" or "The Colony Musallah"?</p><textarea class="ans" aria-label="Answer 10"></textarea></li>
+<li><p class="q">Who answers 972-971-0554, and which email should receive each form?</p><p class="why">Contact, Sunday School interest and volunteer forms.</p><textarea class="ans" aria-label="Answer 11"></textarea></li>
+<li><p class="q">Who should be able to post events and announcements?</p><p class="why">Names and emails of the volunteers and the admin who approves posts.</p><textarea class="ans" aria-label="Answer 12"></textarea></li>
+<li><p class="q">Who controls the iatcus.org domain at GoDaddy?</p><p class="why">Needed to switch the address over to the new site.</p><textarea class="ans" aria-label="Answer 13"></textarea></li>
+<li><p class="q">Is it OK for the website's code to be public on GitHub?</p><p class="why">It holds no passwords or private data, but the plan said private.</p><textarea class="ans" aria-label="Answer 14"></textarea></li>
+</ol>
+<footer>The answer boxes are for quick notes and are not saved. Send the answers to Nabil afterwards.</footer>
+</main>
+</body></html>

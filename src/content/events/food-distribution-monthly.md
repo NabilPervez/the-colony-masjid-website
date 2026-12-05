@@ -7,7 +7,7 @@ recurrence: "monthly-nth-weekday"
 recurrenceRule: {"weekday": "sat", "nth": 3}
 recurrenceUntil: null
 location: "Other"
-locationOther: "[CONFIRM NEXT DATE & LOCATION] (last flyer: Friendship Baptist Church)"
+locationOther: "[CONFIRM LOCATION] (last flyer: Friendship Baptist Church)"
 address: "4396 Main Street, The Colony"
 summary: "Every 3rd Saturday of the month. Free groceries, including fresh fruits, vegetables, pantry items, and more."
 flyer: "../../assets/images/flyer-food-blessing-oct17.png"

@@ -13,7 +13,7 @@
     }
   },
   "newMasjidAddress": "4803 South Colony Blvd, The Colony, 75056",
-  "visitAddressNote": "[CONFIRM which address visitors should use today]",
+  "visitAddressNote": "The new masjid at 4803 South Colony Blvd is still under construction. Until it opens, please visit us at Suite 535.",
   "phone": "469-277-7248",
   "phoneSecondary": {
     "number": "972-971-0554",
@@ -30,10 +30,10 @@
     "checkMailTo": "5201 South Colony Blvd, Suite 535, The Colony, TX 75056"
   },
   "fundraising": {
-    "goal": null,
-    "raised": null,
-    "asOf": null,
-    "show": false
+    "goal": 1500000,
+    "raised": 500000,
+    "asOf": "December 2026",
+    "show": true
   },
   "copyright": "Copyright © 2026 Islamic Association of The Colony - All Rights Reserved."
 }
