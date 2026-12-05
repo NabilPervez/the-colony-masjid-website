@@ -1,0 +1,27 @@
+---
+// Photo grid. Each photo opens full size in the shared lightbox.
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { images: ImageMetadata[]; alt: string; title: string; captions?: string[]; pageUrl?: string }
+const { images, alt, title, captions, pageUrl } = Astro.props;
+const items = await Promise.all(images.map(async (src, i) => {
+  const full = await getImage({ src, width: Math.min(src.width, 1600), format: 'webp' });
+  const dl = await getImage({ src, width: Math.min(src.width, 2000), format: 'jpg' });
+  const a = `${alt} (photo ${i + 1} of ${images.length})`;
+  return { src, full: full.src, dl: dl.src, alt: a, caption: captions?.[i] };
+}));
+const share = pageUrl ? new URL(pageUrl, Astro.site).href : undefined;
+---
+<ul class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+  {items.map((it, i) => (
+    <li>
+      <figure class="flex flex-col gap-1">
+        <button type="button" class="block w-full rounded-xl overflow-hidden cursor-zoom-in" data-lightbox={it.full} data-download={it.dl}
+          data-filename={`${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${i + 1}.jpg`} data-alt={it.alt} data-title={title} data-share={share} aria-label={`View full size: ${it.alt}`}>
+          <Image src={it.src} alt={it.alt} widths={[240, 480]} sizes="(min-width: 640px) 240px, 45vw" class="aspect-[4/3] w-full object-cover" />
+        </button>
+        {it.caption && <figcaption class="text-[15px] text-muted">{it.caption}</figcaption>}
+      </figure>
+    </li>
+  ))}
+</ul>

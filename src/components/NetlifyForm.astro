@@ -1,0 +1,11 @@
+---
+// Netlify Forms wrapper: honeypot spam field, form-name, posts to a thank-you page (no JS needed).
+interface Props { name: string; label: string; thanks?: string; class?: string }
+const { name, label, thanks = '/thank-you', class: cls } = Astro.props;
+---
+<form name={name} method="POST" action={thanks} data-netlify="true" netlify-honeypot="company_website" aria-label={label} class:list={['flex flex-col gap-5', cls]}>
+  <input type="hidden" name="form-name" value={name} />
+  <p class="hp" aria-hidden="true"><label>Leave this empty <input name="company_website" tabindex="-1" autocomplete="off" /></label></p>
+  <slot />
+  <p class="text-base text-muted">Fields marked <span class="req">*</span> are required. We only use your details to reply to you.</p>
+</form>

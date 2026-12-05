@@ -1,8 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content';
-import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Flyer from '../../components/Flyer.astro';
+import Gallery from '../../components/Gallery.astro';
 import Flag from '../../components/Flag.astro';
 import Icon from '../../components/Icon.astro';
 import ShareButton from '../../components/ShareButton.astro';
@@ -89,11 +89,7 @@ const contactIsPhone = d.contact?.match(/\d{3}-\d{3}-\d{4}/)?.[0];
         {d.gallery?.length > 0 && (
           <section aria-labelledby="gal-h">
             <h2 id="gal-h" class="text-2xl mb-3">Photos</h2>
-            <ul class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {d.gallery.map((g: any, i: number) => (
-                <li><Image src={g} alt={`${d.galleryAlt ?? d.title} (photo ${i + 1} of ${d.gallery.length})`} widths={[240, 480]} sizes="(min-width: 640px) 220px, 45vw" class="aspect-[4/3] w-full rounded-xl object-cover" /></li>
-              ))}
-            </ul>
+            <Gallery images={d.gallery} alt={d.galleryAlt ?? d.title} title={d.title} pageUrl={eventHref(entry.id)} />
           </section>
         )}
       </div>

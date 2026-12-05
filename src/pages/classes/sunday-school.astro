@@ -1,9 +1,60 @@
 ---
+import { getEntry, render } from 'astro:content';
+import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import Flyer from '../../components/Flyer.astro';
+import NetlifyForm from '../../components/NetlifyForm.astro';
+import { activePrograms } from '../../lib/content';
+import { site, fullAddress, telHref } from '../../lib/settings';
 
+const school = (await activePrograms()).find((p) => p.data.audience === 'children')!;
+const s = school.data;
+const contact = s.contact ?? site.phoneSecondary.number;
+const trip = await getEntry('announcements', 'sunday-school-field-trip-2023');
+const TripBody = trip ? (await render(trip)).Content : null;
 ---
-<Base title="Sunday School" description="IATC Sunday School.">
-  <PageHeader title="Sunday School" />
-  <div class="wrap py-10"><p>Sunday School page arrives in Sprint 4.</p></div>
+<Base title="Sunday School" description="IATC Sunday School: Islamic education for grades K–12 every Sunday 10:30 AM – 1:30 PM in The Colony, TX. Tuition free; $20/month for snacks and supplies. On-site registration." image={s.flyer ?? undefined} imageAlt={s.flyerAlt}>
+  <PageHeader eyebrow="Classes" title={s.title} intro="Islamic education for grades K–12 with qualified teachers and a structured curriculum focused on Quran, Islamic studies, and character development." />
+
+  <div class="wrap py-10 md:py-12 grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,360px)] md:items-start">
+    <div class="flex flex-col gap-8 min-w-0">
+      <dl class="grid gap-4 sm:grid-cols-3">
+        <div class="card"><dt class="eyebrow">When</dt><dd class="text-xl font-bold">Every Sunday</dd><dd>10:30 AM – 1:30 PM</dd></div>
+        <div class="card"><dt class="eyebrow">Tuition</dt><dd class="text-xl font-bold">Free</dd><dd>$20/month per student for snacks and supplies</dd></div>
+        <div class="card"><dt class="eyebrow">Register</dt><dd class="text-xl font-bold">On site registration</dd><dd><a class="font-bold" href={telHref(contact)}>{contact}</a></dd></div>
+      </dl>
+      <p class="text-lg">Classes meet at {fullAddress}. For more info contact <a class="font-bold" href={telHref(contact)}>{contact}</a>.</p>
+
+      <section aria-labelledby="int-h" class="card flex flex-col gap-4">
+        <h2 id="int-h" class="text-[26px]">Interested? Tell us about your child</h2>
+        <p class="text-ink-soft">Registration happens on site. Send this and someone will contact you with next steps.</p>
+        <NetlifyForm name="sunday-school-interest" label="Sunday School interest form">
+          <div class="field"><label for="ss-name">Parent name <span class="req">*</span></label><input id="ss-name" class="input" name="parent_name" required autocomplete="name" /></div>
+          <div class="field"><label for="ss-phone">Phone <span class="req">*</span></label><input id="ss-phone" class="input" name="phone" type="tel" required autocomplete="tel" inputmode="tel" /></div>
+          <div class="field"><label for="ss-email">Email <span class="req">*</span></label><input id="ss-email" class="input" name="email" type="email" required autocomplete="email" /></div>
+          <div class="field"><label for="ss-grades">Child’s grade(s) <span class="req">*</span></label><span class="hint" id="ss-grades-hint">For example: K and 3rd</span><input id="ss-grades" class="input" name="grades" required aria-describedby="ss-grades-hint" /></div>
+          <div class="field"><label for="ss-msg">Message</label><textarea id="ss-msg" class="input" name="message" rows="4"></textarea></div>
+          <button type="submit" class="btn btn-primary self-start">Send</button>
+        </NetlifyForm>
+      </section>
+    </div>
+
+    <aside aria-label="Sunday School flyer" class="flex flex-col gap-2">
+      {s.flyer && s.flyerAlt && <Flyer src={s.flyer} alt={s.flyerAlt} title="Sunday School 2026–2027" pageUrl="/classes/sunday-school" size="large" />}
+      <p class="text-sm text-muted">Tap the flyer to zoom, download or share.</p>
+    </aside>
+  </div>
+
+  {trip && (
+    <section aria-labelledby="trip-h" class="bg-white border-t border-line">
+      <div class="wrap py-10 md:py-12 grid gap-8 md:grid-cols-2 md:items-center">
+        {trip.data.image && <Image src={trip.data.image} alt={trip.data.imageAlt ?? ''} widths={[400, 800, 1200]} sizes="(min-width: 768px) 560px, 100vw" class="rounded-[18px] w-full h-auto" />}
+        <div class="flex flex-col gap-3">
+          <h2 id="trip-h" class="text-[26px]">{trip.data.title}</h2>
+          <div class="prose-iatc text-lg [&_[lang=ar]]:block [&_[lang=ar]]:text-2xl [&_[lang=ar]]:text-maroon">{TripBody && <TripBody />}</div>
+        </div>
+      </div>
+    </section>
+  )}
 </Base>

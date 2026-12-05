@@ -1,10 +1,34 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import ProgramCard from '../../components/ProgramCard.astro';
 import { activePrograms } from '../../lib/content';
-const programs = await activePrograms();
+import { fullAddress } from '../../lib/settings';
+
+const all = await activePrograms();
+const school = all.find((p) => p.data.audience === 'children');
+const classes = all.filter((p) => p !== school);
 ---
-<Base title="Classes" description="Weekly classes at IATC.">
-  <PageHeader title="Classes" />
-  <div class="wrap py-10"><ul class="flex flex-col gap-4">{programs.map((p) => <li class="card"><h2 class="text-2xl">{p.data.title}</h2><p>{p.data.schedule}</p></li>)}</ul></div>
+<Base title="Classes & Sunday School" description="Weekly Qur'an, Arabic, Tajweed and Tafseer classes, Dars Hadith with Imam Dr. Zafar Anjum, a monthly Sisters Halaqa, and IATC Sunday School for grades K–12 in The Colony, TX.">
+  <PageHeader title="Programs at IATC" intro="Classes with Imam Dr. Zafar Anjum, a monthly Sisters Halaqa, and Sunday School for grades K–12." />
+
+  {school && (
+    <section aria-labelledby="ss-h" class="wrap pt-10">
+      <div class="rounded-[22px] bg-tint border border-line p-6 md:p-8 flex flex-col gap-3">
+        <p class="eyebrow !text-maroon">2026 – 2027 · Registration open</p>
+        <h2 id="ss-h" class="text-[28px] md:text-[32px]">{school.data.title}</h2>
+        <p class="text-lg">{school.data.description?.split('. ')[0]}.</p>
+        <p class="font-bold">{school.data.schedule}</p>
+        <a class="btn btn-primary self-start" href="/classes/sunday-school">Sunday School details</a>
+      </div>
+    </section>
+  )}
+
+  <section aria-labelledby="cl-h" class="wrap py-10 md:py-12">
+    <h2 id="cl-h" class="text-[28px] md:text-[32px] mb-5">Weekly and monthly classes</h2>
+    <ul class="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))]">
+      {classes.map((p) => <li><ProgramCard program={p} /></li>)}
+    </ul>
+    <p class="mt-6 text-ink-soft">All classes meet at {fullAddress}. Tap a flyer to view or download the original.</p>
+  </section>
 </Base>

@@ -1,9 +1,91 @@
 ---
+import { getEntry, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
+import Gallery from '../components/Gallery.astro';
+import Flyer from '../components/Flyer.astro';
+import Flag from '../components/Flag.astro';
+import NetlifyForm from '../components/NetlifyForm.astro';
+import { home } from '../lib/settings';
+import { nextOccurrence, recurrenceText } from '../lib/recurrence';
+import { today, fmtLong } from '../lib/dates';
 
+const food = await getEntry('events', 'food-distribution-monthly');
+const FoodBody = food ? (await render(food)).Content : null;
+const foodNext = food ? nextOccurrence(food.data, today()) : null;
+const drive = await getEntry('events', 'food-blessing-2025-12-20');
+const city = await getEntry('announcements', 'city-officials-visit-2025');
 ---
-<Base title="Community" description="Community service at the Islamic Association of The Colony.">
-  <PageHeader title="Community" />
-  <div class="wrap py-10"><p>Community page arrives in Sprint 4.</p></div>
+<Base title="Community" description="IATC community service in The Colony, TX: a free monthly food distribution, winter clothing drives, partnerships with the city, and volunteer opportunities.">
+  <PageHeader title="Community" intro={home.community.intro} />
+
+  {food && (
+    <section aria-labelledby="food-h" class="wrap py-10 md:py-12 grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,320px)] md:items-start">
+      <div class="flex flex-col gap-3 min-w-0">
+        <p class="eyebrow !text-maroon">{recurrenceText(food.data)}</p>
+        <h2 id="food-h" class="text-[28px] md:text-[32px]">{food.data.title}</h2>
+        {foodNext && <p class="text-xl font-bold">Next: {fmtLong(foodNext)}</p>}
+        <Flag as="p" text={food.data.locationOther} />
+        <div class="prose-iatc text-lg">{FoodBody && <FoodBody />}</div>
+        <a class="tlink" href={`/events/${food.id}`}>Event details and calendar</a>
+      </div>
+      {food.data.flyer && food.data.flyerAlt && (
+        <aside aria-label="Food Blessing flyer" class="flex flex-col gap-2">
+          <Flyer src={food.data.flyer} alt={food.data.flyerAlt} title={food.data.title} pageUrl="/community" size="large" />
+          <p class="text-sm text-muted">Flyer from the October 17 event.</p>
+        </aside>
+      )}
+    </section>
+  )}
+
+  {drive && drive.data.gallery.length > 0 && (
+    <section aria-labelledby="drive-h" class="bg-white border-y border-line">
+      <div class="wrap py-10 md:py-12 flex flex-col gap-4">
+        <h2 id="drive-h" class="text-[26px] md:text-[30px]">Food Blessing Program, Dec 20, 2025</h2>
+        <p class="text-lg">{drive.data.summary}</p>
+        <Gallery images={drive.data.gallery} alt={drive.data.galleryAlt ?? drive.data.title} title="Winter drive, December 2025" pageUrl="/community" />
+      </div>
+    </section>
+  )}
+
+  {city && (
+    <section aria-labelledby="city-h" class="wrap py-10 md:py-12 flex flex-col gap-4">
+      <h2 id="city-h" class="text-[26px] md:text-[30px]">{city.data.title}</h2>
+      <p class="text-lg">{city.data.summary}</p>
+      <p class="text-muted">March 23, 2025 <span class="placeholder-flag">[CONFIRM date, taken from photo files]</span></p>
+      <Gallery images={city.data.gallery} alt={city.data.galleryAlt ?? city.data.title} title={city.data.title} pageUrl="/community" />
+    </section>
+  )}
+
+  <section aria-labelledby="inv-h" class="bg-white border-y border-line">
+    <div class="wrap py-10 md:py-12 grid gap-8 md:grid-cols-2 md:items-start">
+      <div class="flex flex-col gap-3">
+        <h2 id="inv-h" class="text-[26px] md:text-[30px]">Volunteer Opportunities</h2>
+        <p class="text-lg">{home.community.volunteerText}</p>
+        <p>For the food distribution, volunteers can also email <a class="font-bold" href="mailto:info@thecolonychamber.org">info@thecolonychamber.org</a>.</p>
+        <div class="card mt-3 flex flex-col gap-2">
+          <h3 class="text-[22px]">Donate Now</h3>
+          <p>Your donation helps support our organization’s mission to make a positive impact in the community.</p>
+          <a class="btn btn-primary self-start" href="/donate">Ways to give</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="text-[22px] mb-4">Tell us you’d like to help</h3>
+        <NetlifyForm name="volunteer" label="Volunteer form">
+          <div class="field"><label for="v-name">Name <span class="req">*</span></label><input id="v-name" class="input" name="name" required autocomplete="name" /></div>
+          <div class="field"><label for="v-email">Email <span class="req">*</span></label><input id="v-email" class="input" name="email" type="email" required autocomplete="email" /></div>
+          <div class="field"><label for="v-phone">Phone</label><input id="v-phone" class="input" name="phone" type="tel" autocomplete="tel" inputmode="tel" /></div>
+          <div class="field"><label for="v-msg">How would you like to help?</label><textarea id="v-msg" class="input" name="message" rows="4"></textarea></div>
+          <button type="submit" class="btn btn-primary self-start">Send</button>
+        </NetlifyForm>
+      </div>
+    </div>
+  </section>
+
+  {home.community.sponsors && (
+    <section aria-labelledby="sp-h" class="wrap py-10 md:py-12">
+      <h2 id="sp-h" class="text-[26px] md:text-[30px] mb-3">Our Sponsors</h2>
+      <Flag as="p" class="text-lg" text={home.community.sponsors} />
+    </section>
+  )}
 </Base>

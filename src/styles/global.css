@@ -104,3 +104,18 @@
   }
   .sr-only-focusable:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
+
+@layer components {
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label, .field legend { font-weight: 700; }
+  .field .hint { font-size: 16px; color: var(--color-muted); }
+  .input {
+    width: 100%; min-height: 52px; padding: 12px 14px; font: inherit; font-size: 18px; color: var(--color-ink);
+    background: #fff; border: 1.5px solid #8f8380; border-radius: 12px;
+  }
+  textarea.input { min-height: 140px; resize: vertical; }
+  .input:focus-visible { outline: 3px solid var(--color-maroon); outline-offset: 1px; border-color: var(--color-maroon); }
+  .input:user-invalid { border-color: #a4161a; }
+  .req { color: var(--color-maroon); }
+  .hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+}

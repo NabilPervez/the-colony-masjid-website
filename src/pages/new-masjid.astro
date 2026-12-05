@@ -1,9 +1,85 @@
 ---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
+import Gallery from '../components/Gallery.astro';
+import Icon from '../components/Icon.astro';
+import { currentAnnouncements, eventHref } from '../lib/content';
+import { dateOnly } from '../lib/recurrence';
+import { fmtDate } from '../lib/dates';
+import { site, mapsHref, home } from '../lib/settings';
+import rendering from '../assets/images/og-masjid-rendering.png';
 
+const updates = (await currentAnnouncements()).filter((a) => a.data.category === 'Construction');
+
+// Every construction photo, newest first, dated from its file name (the old site had no captions).
+const photoDate = (img: ImageMetadata) => img.src.match(/construction-(\d{4}-\d{2}-\d{2})/)?.[1] ?? null;
+const seen = new Set<string>();
+const photos = updates
+  .flatMap((u) => [...(u.data.image ? [u.data.image] : []), ...u.data.gallery])
+  .filter((img) => (seen.has(img.src) ? false : (seen.add(img.src), true)))
+  .map((img) => ({ img, date: photoDate(img) }))
+  .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
+
+const f = site.fundraising;
+const showProgress = f.show && f.goal != null && f.raised != null && f.goal > 0;
+const pct = showProgress ? Math.min(100, Math.round((f.raised! / f.goal!) * 100)) : 0;
+const usd = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
 ---
-<Base title="New Masjid" description="New masjid construction at 4803 South Colony Blvd, The Colony.">
-  <PageHeader title="New Masjid" />
-  <div class="wrap py-10"><p>New Masjid page arrives in Sprint 4.</p></div>
+<Base title="New Masjid" description={`New masjid construction for the Islamic Association of The Colony at ${site.newMasjidAddress}. See progress photos and help complete the masjid.`} image={rendering} imageAlt="Elevation rendering of the new IATC masjid: a domed building with an arched arcade">
+  <PageHeader title="New Masjid Construction" intro={home.donateBand.text}>
+    <p class="text-lg"><span class="font-bold">New masjid location:</span> {site.newMasjidAddress}</p>
+    <div class="flex flex-wrap gap-3 mt-1">
+      <a class="btn btn-primary" href="/donate">Donate to the build</a>
+      <a class="btn btn-outline" href={mapsHref(site.newMasjidAddress)} data-maps={site.newMasjidAddress}><Icon name="pin" size={20} /> Directions to the site</a>
+    </div>
+  </PageHeader>
+
+  <div class="wrap py-10 md:py-12 flex flex-col gap-12">
+    <figure class="flex flex-col gap-2">
+      <Image src={rendering} alt="Elevation rendering of the finished masjid: a domed building with an arched arcade" widths={[400, 800, 1047]} sizes="(min-width: 1180px) 1140px, 100vw" class="w-full h-auto rounded-[18px] border border-line bg-white" loading="eager" />
+      <figcaption class="text-muted text-base">Rendering of the finished masjid.</figcaption>
+    </figure>
+
+    {showProgress && (
+      <section aria-labelledby="fund-h" class="card flex flex-col gap-3">
+        <h2 id="fund-h" class="text-[26px]">Fundraising progress</h2>
+        <p class="text-xl"><b>{usd(f.raised!)}</b> raised of <b>{usd(f.goal!)}</b> goal</p>
+        <div class="h-5 rounded-full bg-tint overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct} aria-label="Percent of goal raised">
+          <div class="h-full bg-maroon rounded-full" style={`width:${pct}%`}></div>
+        </div>
+        {f.asOf && <p class="text-muted">As of {f.asOf}</p>}
+      </section>
+    )}
+
+    <section aria-labelledby="tl-h">
+      <h2 id="tl-h" class="text-[28px] md:text-[32px] mb-5">Progress so far</h2>
+      <ol class="relative flex flex-col gap-5 border-l-2 border-line ml-2">
+        {updates.map((u, i) => (
+          <li class="pl-6 relative">
+            <span class="absolute -left-[9px] top-2 size-4 rounded-full border-2 border-white" class:list={[i === 0 ? 'bg-maroon' : 'bg-placeholder']} aria-hidden="true"></span>
+            <p class="eyebrow">{i === 0 ? 'Latest · ' : ''}{fmtDate(dateOnly(u.data.date))}</p>
+            <h3 class="text-[21px]"><a href={eventHref(u.id)} class="text-ink">{u.data.title}</a></h3>
+            <p class="text-ink-soft">{u.data.summary}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="mt-5 text-muted text-base">Photo dates come from file names on the previous site. <span class="placeholder-flag">[ADD MILESTONES, TARGET OPENING AND FUNDRAISING GOAL]</span></p>
+    </section>
+
+    <section aria-labelledby="ph-h">
+      <h2 id="ph-h" class="text-[28px] md:text-[32px] mb-5">Construction photos</h2>
+      <Gallery images={photos.map((p) => p.img)} alt="Construction progress at the new masjid site" title="New masjid construction"
+        captions={photos.map((p) => (p.date ? fmtDate(p.date) : ''))} pageUrl="/new-masjid" />
+    </section>
+
+    <section class="bg-maroon text-white rounded-3xl px-6 py-9 md:px-8 flex flex-wrap gap-6 items-center justify-between" aria-labelledby="nm-dn-h">
+      <div class="flex flex-col gap-2 min-w-[min(100%,380px)] flex-1">
+        <h2 id="nm-dn-h" class="text-[28px]">Help complete the masjid</h2>
+        <p class="text-on-maroon-soft">501(c)(3) tax-exempt · Fed Tax ID {site.taxId}</p>
+      </div>
+      <a class="btn bg-white text-maroon border-white hover:bg-tint hover:text-maroon w-full sm:w-auto" href="/donate">Donate</a>
+    </section>
+  </div>
 </Base>

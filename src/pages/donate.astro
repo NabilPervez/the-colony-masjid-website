@@ -1,9 +1,64 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
-
+import Icon from '../components/Icon.astro';
+import { site } from '../lib/settings';
+const d = site.donate;
 ---
-<Base title="Donate" description="Donate to the Islamic Association of The Colony.">
-  <PageHeader title="Donate" />
-  <div class="wrap py-10"><p>Donate page arrives in Sprint 4.</p></div>
+<Base title="Donate" description={`Donate to the Islamic Association of The Colony, a 501(c)(3) non-profit (Fed Tax ID ${site.taxId}). Give online by card, Apple Pay or Google Pay, or by Zelle, Chase Quick Pay or check.`}>
+  <PageHeader title="Donate Generously" intro="Help us build a permanent home for our growing community.">
+    <p class="text-lg">{site.nonprofit}. <b>Fed Tax Id: {site.taxId}</b> (to claim deductions for your donations).</p>
+  </PageHeader>
+
+  <div class="wrap py-10 md:py-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:items-start">
+    <section aria-labelledby="online-h" class="card flex flex-col gap-4">
+      <h2 id="online-h" class="text-[26px] md:text-[30px]">Give online</h2>
+      <p class="text-lg">Card, Apple Pay or Google Pay through our secure Zeffy form.</p>
+      <div data-zeffy={d.zeffyEmbed} class="flex flex-col gap-3">
+        <button type="button" class="btn btn-primary self-start" data-zeffy-load><Icon name="heart" size={20} /> Open the donation form</button>
+        <p class="text-base text-muted">The form loads from Zeffy when you tap, to save data on phones. <a href={d.zeffyEmbed} rel="noopener" target="_blank">Open it in a new tab</a> instead.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="other-h" class="flex flex-col gap-4">
+      <h2 id="other-h" class="text-[26px] md:text-[30px]">Other ways to donate</h2>
+      <div class="card flex flex-col gap-1.5">
+        <h3 class="text-[22px]">Zelle</h3>
+        <p>Email address</p>
+        <p class="flex flex-wrap items-center gap-2"><b class="text-lg break-all">{d.zelle}</b> <button type="button" class="copy btn btn-outline !min-h-11 !px-4 !text-base" data-copy={d.zelle}><Icon name="copy" size={18} /> <span>Copy</span></button></p>
+      </div>
+      <div class="card flex flex-col gap-1.5">
+        <h3 class="text-[22px]">Chase Quick Pay</h3>
+        <p>Quick Pay ID</p>
+        <p class="flex flex-wrap items-center gap-2"><b class="text-lg break-all">{d.chaseQuickPay}</b> <button type="button" class="copy btn btn-outline !min-h-11 !px-4 !text-base" data-copy={d.chaseQuickPay}><Icon name="copy" size={18} /> <span>Copy</span></button></p>
+      </div>
+      <div class="card flex flex-col gap-1.5">
+        <h3 class="text-[22px]">Check</h3>
+        <p>Payable to: <b>{d.checkPayableTo}</b></p>
+        <p>Mailing address: <b>{d.checkMailTo}</b></p>
+      </div>
+      <p class="text-muted text-base">Apple Pay and Google Pay are available in the online form.</p>
+      <a class="tlink" href="/new-masjid">See where your donation goes: new masjid progress</a>
+    </section>
+  </div>
 </Base>
+
+<script>
+  document.querySelector('[data-zeffy-load]')?.addEventListener('click', (e) => {
+    const box = (e.currentTarget as HTMLElement).closest<HTMLElement>('[data-zeffy]')!;
+    const f = document.createElement('iframe');
+    f.src = box.dataset.zeffy!;
+    f.title = 'Zeffy donation form';
+    f.allow = 'payment';
+    f.loading = 'eager';
+    f.style.cssText = 'width:100%;height:1100px;border:0;border-radius:12px;background:#fff';
+    box.replaceChildren(f);
+    f.focus();
+  });
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copy!); b.querySelector('span')!.textContent = 'Copied'; }
+      catch { window.prompt('Copy this', b.dataset.copy); }
+    });
+  }
+</script>

@@ -1,0 +1,20 @@
+---
+// Program card (F6/F2): full flyer text first, flyer thumbnail after.
+import type { ProgramEntry } from '../lib/content';
+import Flyer from './Flyer.astro';
+import { telHref } from '../lib/settings';
+interface Props { program: ProgramEntry }
+const p = Astro.props.program.data;
+const parts = p.schedule.split(' · ');
+const audience = { all: null, sisters: 'Sisters', children: 'Children' }[p.audience];
+---
+<article class="card flex flex-col gap-2.5 h-full" id={Astro.props.program.id}>
+  <p class="eyebrow !text-maroon">{parts[0]}</p>
+  <h3 class="text-[23px]">{p.title}</h3>
+  {parts.length > 1 && <p class="font-bold">{parts.slice(1).join(' · ')}</p>}
+  {p.teacher && <p>With {p.teacher}</p>}
+  {p.description && <p class="text-ink-soft">{p.description}</p>}
+  {audience && <span class="chip self-start">{audience}</span>}
+  {p.contact && <p>Contact <a class="font-bold" href={telHref(p.contact)}>{p.contact}</a></p>}
+  {p.flyer && p.flyerAlt && <Flyer src={p.flyer} alt={p.flyerAlt} title={p.title} pageUrl={`/classes#${Astro.props.program.id}`} class="self-start mt-1" />}
+</article>

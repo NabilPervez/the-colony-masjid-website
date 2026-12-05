@@ -1,9 +1,72 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
-
+import Icon from '../components/Icon.astro';
+import Flag from '../components/Flag.astro';
+import NetlifyForm from '../components/NetlifyForm.astro';
+import { site, fullAddress, mapsHref, telHref } from '../lib/settings';
 ---
-<Base title="Visit & Contact" description="Address, directions and contact for IATC.">
-  <PageHeader title="Visit & Contact" />
-  <div class="wrap py-10"><p>Visit page arrives in Sprint 4.</p></div>
+<Base title="Visit & Contact" description={`Visit the Islamic Association of The Colony at ${fullAddress}. Get directions, call ${site.phone}, email ${site.email}, or send us a message.`}>
+  <PageHeader title="Visit & Contact" intro="We’d love to hear from you." />
+
+  <div class="wrap py-10 md:py-12 grid gap-10 md:grid-cols-2 md:items-start">
+    <section aria-labelledby="addr-h" class="flex flex-col gap-4">
+      <div class="card flex flex-col gap-3">
+        <h2 id="addr-h" class="text-[26px]">{site.name}</h2>
+        <address class="not-italic text-xl">{site.address.line1}<br />{site.address.city}, {site.address.state} {site.address.zip}</address>
+        <Flag as="p" text={site.visitAddressNote} />
+        <div class="flex flex-col sm:flex-row flex-wrap gap-3">
+          <a class="btn btn-primary" href={mapsHref(fullAddress)} data-maps={fullAddress}><Icon name="pin" size={20} /> Get directions</a>
+          <a class="btn btn-outline" href={telHref(site.phone)}><Icon name="phone" size={20} /> Call {site.phone}</a>
+        </div>
+        <p class="text-lg">Email: <a class="font-bold break-all" href={`mailto:${site.email}`}>{site.email}</a></p>
+        <p class="text-lg">{site.phoneSecondary.label}: <a class="font-bold" href={telHref(site.phoneSecondary.number)}>{site.phoneSecondary.number}</a></p>
+      </div>
+
+      <a href={mapsHref(fullAddress)} data-maps={fullAddress} class="map-card card no-underline text-ink flex flex-col items-center justify-center gap-2 text-center min-h-[200px]">
+        <Icon name="pin" size={40} class="text-maroon" />
+        <span class="text-xl font-extrabold text-maroon">Open map</span>
+        <span>{site.address.line1}, {site.address.city}</span>
+      </a>
+
+      <div class="card flex flex-col gap-2">
+        <h2 class="text-[22px]">New masjid site</h2>
+        <p class="text-lg">{site.newMasjidAddress}</p>
+        <a class="tlink" href="/new-masjid">Construction updates</a>
+      </div>
+    </section>
+
+    <section aria-labelledby="msg-h" class="card">
+      <h2 id="msg-h" class="text-[26px] mb-4">Send us a message</h2>
+      <NetlifyForm name="contact" label="Contact form">
+        <div class="field"><label for="c-name">Name <span class="req">*</span></label><input id="c-name" class="input" name="name" required autocomplete="name" /></div>
+        <div class="field"><label for="c-email">Email <span class="req">*</span></label><input id="c-email" class="input" name="email" type="email" required autocomplete="email" /></div>
+        <div class="field"><label for="c-phone">Phone (optional)</label><input id="c-phone" class="input" name="phone" type="tel" autocomplete="tel" inputmode="tel" /></div>
+        <div class="field">
+          <label for="c-topic">Topic <span class="req">*</span></label>
+          <select id="c-topic" class="input" name="topic" required>
+            <option value="General question">General question</option>
+            <option value="Prayer times">Prayer times</option>
+            <option value="Classes">Classes</option>
+            <option value="Sunday School">Sunday School</option>
+            <option value="Sisters Halaqa">Sisters Halaqa</option>
+            <option value="Donations">Donations</option>
+            <option value="New masjid">New masjid</option>
+            <option value="Volunteering">Volunteering</option>
+          </select>
+        </div>
+        <div class="field"><label for="c-msg">Message <span class="req">*</span></label><textarea id="c-msg" class="input" name="message" rows="5" required></textarea></div>
+        <button type="submit" class="btn btn-primary self-start">Send</button>
+      </NetlifyForm>
+    </section>
+  </div>
 </Base>
+
+<style>
+  .map-card {
+    background-color: var(--color-tint);
+    background-image: linear-gradient(var(--color-line) 1px, transparent 1px), linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .map-card:hover { border-color: var(--color-maroon); }
+</style>
