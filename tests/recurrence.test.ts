@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { nextOccurrence, nthWeekdayOfMonth, expiryDate, isExpired, recurrenceText } from '../src/lib/recurrence';
-import { addDays, zonedInstant, ymdInTz } from '../src/lib/dates';
+import { addDays, zonedInstant, ymdInTz, isoLocal } from '../src/lib/dates';
 
 const food = {
   start: new Date('2026-12-19T10:00:00-06:00'),
@@ -59,5 +59,9 @@ describe('dates', () => {
   it('addDays crosses year', () => expect(addDays('2026-12-31', 1)).toBe('2027-01-01'));
   it('zonedInstant handles DST (CDT in July)', () => expect(zonedInstant('2026-07-01', 600).toISOString()).toBe('2026-07-01T15:00:00.000Z'));
   it('zonedInstant handles CST in December', () => expect(zonedInstant('2026-12-05', 600).toISOString()).toBe('2026-12-05T16:00:00.000Z'));
+  it('isoLocal gives CST/CDT offsets', () => {
+    expect(isoLocal('2026-12-19', 600)).toBe('2026-12-19T10:00:00-06:00');
+    expect(isoLocal('2027-07-17', 600)).toBe('2027-07-17T10:00:00-05:00');
+  });
   it('ymdInTz uses Central time', () => expect(ymdInTz(new Date('2026-12-06T03:00:00Z'))).toBe('2026-12-05'));
 });

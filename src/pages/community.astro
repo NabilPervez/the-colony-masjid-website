@@ -16,7 +16,7 @@ const foodNext = food ? nextOccurrence(food.data, today()) : null;
 const drive = await getEntry('events', 'food-blessing-2025-12-20');
 const city = await getEntry('announcements', 'city-officials-visit-2025');
 ---
-<Base title="Community" description="IATC community service in The Colony, TX: a free monthly food distribution, winter clothing drives, partnerships with the city, and volunteer opportunities.">
+<Base crumbs={[{ name: 'Community', path: '/community' }]} title="Community" description="IATC community service in The Colony, TX: a free monthly food distribution, winter clothing drives, partnerships with the city, and volunteer opportunities.">
   <PageHeader title="Community" intro={home.community.intro} />
 
   {food && (

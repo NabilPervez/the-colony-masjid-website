@@ -11,7 +11,7 @@ const news = items.filter((i) => i.kind === 'announcement');
 const cats = [...new Set(items.map((i) => i.category))];
 const t = today();
 ---
-<Base title="Events & Announcements" description="Upcoming events, community programs and news from the Islamic Association of The Colony: food distribution, Sunday School, classes and new masjid construction updates.">
+<Base crumbs={[{ name: 'Events', path: '/events' }]} title="Events & Announcements" description="Upcoming events, community programs and news from the Islamic Association of The Colony: food distribution, Sunday School, classes and new masjid construction updates.">
   <PageHeader title="Events & Announcements" intro="What’s coming up at the masjid and in the community, plus the latest news." />
 
   <div class="wrap py-8 md:py-10" data-filters data-today={t} data-week={addDays(t, 7)} data-month={addDays(t, 31)}>

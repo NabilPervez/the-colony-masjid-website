@@ -6,7 +6,7 @@ import Flag from '../components/Flag.astro';
 import NetlifyForm from '../components/NetlifyForm.astro';
 import { site, fullAddress, mapsHref, telHref } from '../lib/settings';
 ---
-<Base title="Visit & Contact" description={`Visit the Islamic Association of The Colony at ${fullAddress}. Get directions, call ${site.phone}, email ${site.email}, or send us a message.`}>
+<Base crumbs={[{ name: 'Visit & Contact', path: '/visit' }]} title="Visit & Contact" description={`Visit IATC at ${fullAddress}. Get directions, call ${site.phone}, or send us a message.`}>
   <PageHeader title="Visit & Contact" intro="We’d love to hear from you." />
 
   <div class="wrap py-10 md:py-12 grid gap-10 md:grid-cols-2 md:items-start">

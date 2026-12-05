@@ -90,3 +90,13 @@ export function today(): YMD {
   const o = typeof process !== 'undefined' ? process.env?.BUILD_DATE : undefined;
   return o && /^\d{4}-\d{2}-\d{2}$/.test(o) ? o : ymdInTz(new Date());
 }
+
+/** '2026-12-19', 600 → '2026-12-19T10:00:00-06:00' (offset of the masjid's time zone on that date). */
+export function isoLocal(date: YMD, minutes: number, tz = TZ): string {
+  const inst = zonedInstant(date, minutes, tz);
+  const { y, m, d } = parseYmd(date);
+  const off = Math.round((Date.UTC(y, m - 1, d, 0, minutes) - inst.getTime()) / 60000);
+  const sign = off < 0 ? '-' : '+';
+  const a = Math.abs(off);
+  return `${date}T${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}:00${sign}${pad(Math.floor(a / 60))}:${pad(a % 60)}`;
+}

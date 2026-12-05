@@ -7,7 +7,9 @@ import Flag from '../../components/Flag.astro';
 import Icon from '../../components/Icon.astro';
 import ShareButton from '../../components/ShareButton.astro';
 import { eventHref, type FeedItem } from '../../lib/content';
-import { today } from '../../lib/dates';
+import { today, isoLocal, minutesInTz } from '../../lib/dates';
+import { getImage } from 'astro:assets';
+import { eventLd } from '../../lib/schema';
 import { dateOnly, isExpired, nextOccurrence, recurrenceText } from '../../lib/recurrence';
 import { whenLong, locationText, mapQuery } from '../../lib/eventview';
 import { site, fullAddress, mapsHref, telHref } from '../../lib/settings';
@@ -37,10 +39,25 @@ const imgAlt = d.flyerAlt ?? d.imageAlt;
 const loc = isEvent ? locationText(d) : null;
 const mapQ = isEvent ? mapQuery(d, fullAddress, site.newMasjidAddress) : null;
 const mapLooksReal = mapQ && !/\[(CONFIRM|ADD)/.test(mapQ);
+const suffix: Record<string, string> = {
+  Construction: 'New masjid construction update from the Islamic Association of The Colony, TX.',
+  'Sunday School': 'IATC Sunday School, The Colony, TX.',
+  'Community Service': 'Community service by the Islamic Association of The Colony, TX.',
+};
+const metaDesc = d.summary.length >= 70 ? d.summary : `${d.title}: ${d.summary} ${suffix[d.category] ?? 'Islamic Association of The Colony, TX.'}`.slice(0, 165);
+const ogImg = img ? await getImage({ src: img, width: Math.min(img.width, 1200), format: 'jpg' }) : null;
+const jsonLd = isEvent && !past && next ? [eventLd({
+  name: d.title, description: d.summary, path: eventHref(entry.id),
+  startDate: isoLocal(next, minutesInTz(d.start)),
+  endDate: d.end ? isoLocal(next, minutesInTz(d.end)) : undefined,
+  image: ogImg ? new URL(ogImg.src, Astro.site).href : undefined,
+  placeName: d.location === 'Other' ? d.locationOther : d.location, address: d.address,
+  atMasjid: d.location === 'IATC Musallah', offerUrl: d.ctaUrl,
+})] : [];
 const contactIsEmail = d.contact?.match(/[\w.+-]+@[\w-]+\.[\w.]+/)?.[0];
 const contactIsPhone = d.contact?.match(/\d{3}-\d{3}-\d{4}/)?.[0];
 ---
-<Base title={d.title} description={d.summary} image={img} imageAlt={imgAlt} type={isEvent ? 'event' : 'article'} noindex={past}>
+<Base title={d.title} description={metaDesc} image={img} imageAlt={imgAlt} type={isEvent ? 'event' : 'article'} noindex={past} crumbs={[{ name: 'Events', path: '/events' }, { name: d.title, path: eventHref(entry.id) }]} jsonLd={jsonLd}>
   <article>
     <header class="bg-white border-b border-line">
       <div class="wrap py-8 md:py-12 flex flex-col gap-3 max-w-[860px]">

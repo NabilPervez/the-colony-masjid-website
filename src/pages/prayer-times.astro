@@ -20,7 +20,7 @@ const iqText = (k: 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha') => {
   return v.startsWith('+') ? `${v.slice(1)} min after adhan` : fmt(toMin(v));
 };
 ---
-<Base title="Prayer Times" description={`Today's adhan and iqamah times, Jumu'ah (Khutbah ${fmt(toMin(prayer.jumuah.khutbah))}, Iqamah ${fmt(toMin(prayer.jumuah.iqamah))}) and the ${monthName} timetable for ${site.name}, The Colony, TX.`}>
+<Base crumbs={[{ name: 'Prayer Times', path: '/prayer-times' }]} title="Prayer Times" description={`Today's adhan and iqamah times, Jumu'ah (Khutbah ${fmt(toMin(prayer.jumuah.khutbah))}, Iqamah ${fmt(toMin(prayer.jumuah.iqamah))}) and the ${monthName} timetable for ${site.name}, The Colony, TX.`}>
   <PageHeader title="Prayer Times" intro="Daily adhan and iqamah times at the masjid, Jumu’ah every Friday, and this month’s timetable." />
 
   <div class="wrap py-8 md:py-12 grid gap-10 lg:grid-cols-[minmax(0,560px)_1fr] lg:items-start">

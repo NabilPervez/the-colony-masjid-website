@@ -48,3 +48,19 @@
   for = "/admin/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+
+# One canonical host.
+[[redirects]]
+  from = "https://www.iatcus.org/*"
+  to = "https://iatcus.org/:splat"
+  status = 301
+  force = true
+
+[[headers]]
+  for = "/*.ics"
+  [headers.values]
+    Content-Type = "text/calendar; charset=utf-8"
+[[headers]]
+  for = "/llms.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"

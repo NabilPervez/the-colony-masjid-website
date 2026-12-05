@@ -5,7 +5,7 @@ import Icon from '../components/Icon.astro';
 import { site } from '../lib/settings';
 const d = site.donate;
 ---
-<Base title="Donate" description={`Donate to the Islamic Association of The Colony, a 501(c)(3) non-profit (Fed Tax ID ${site.taxId}). Give online by card, Apple Pay or Google Pay, or by Zelle, Chase Quick Pay or check.`}>
+<Base crumbs={[{ name: 'Donate', path: '/donate' }]} title="Donate" description={`Donate to IATC, a 501(c)(3) non-profit (Tax ID ${site.taxId}). Give online by card, Apple Pay or Google Pay, or by Zelle, Quick Pay or check.`}>
   <PageHeader title="Donate Generously" intro="Help us build a permanent home for our growing community.">
     <p class="text-lg">{site.nonprofit}. <b>Fed Tax Id: {site.taxId}</b> (to claim deductions for your donations).</p>
   </PageHeader>

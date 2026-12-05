@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { allPages } from '../lib/nav';
+---
+<Base title="Page not found" description="This page doesn’t exist. Find prayer times, events, classes and contact details for the Islamic Association of The Colony." noindex>
+  <PageHeader title="Page not found" intro="The page you’re looking for has moved or doesn’t exist. Our old website’s pages have new addresses; try one of these." />
+  <nav aria-label="Site pages" class="wrap py-10">
+    <ul class="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))]">
+      {allPages.map((l) => <li><a class="card flex items-center min-h-16 font-bold text-lg no-underline hover:border-maroon" href={l.href}>{l.label}</a></li>)}
+    </ul>
+  </nav>
+</Base>

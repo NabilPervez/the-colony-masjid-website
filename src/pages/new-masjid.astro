@@ -27,7 +27,7 @@ const showProgress = f.show && f.goal != null && f.raised != null && f.goal > 0;
 const pct = showProgress ? Math.min(100, Math.round((f.raised! / f.goal!) * 100)) : 0;
 const usd = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
 ---
-<Base title="New Masjid" description={`New masjid construction for the Islamic Association of The Colony at ${site.newMasjidAddress}. See progress photos and help complete the masjid.`} image={rendering} imageAlt="Elevation rendering of the new IATC masjid: a domed building with an arched arcade">
+<Base crumbs={[{ name: 'New Masjid', path: '/new-masjid' }]} title="New Masjid" description={`New masjid construction for the Islamic Association of The Colony at ${site.newMasjidAddress}. See progress photos and help complete the masjid.`} image={rendering} imageAlt="Elevation rendering of the new IATC masjid: a domed building with an arched arcade">
   <PageHeader title="New Masjid Construction" intro={home.donateBand.text}>
     <p class="text-lg"><span class="font-bold">New masjid location:</span> {site.newMasjidAddress}</p>
     <div class="flex flex-wrap gap-3 mt-1">

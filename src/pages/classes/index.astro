@@ -9,7 +9,7 @@ const all = await activePrograms();
 const school = all.find((p) => p.data.audience === 'children');
 const classes = all.filter((p) => p !== school);
 ---
-<Base title="Classes & Sunday School" description="Weekly Qur'an, Arabic, Tajweed and Tafseer classes, Dars Hadith with Imam Dr. Zafar Anjum, a monthly Sisters Halaqa, and IATC Sunday School for grades K–12 in The Colony, TX.">
+<Base crumbs={[{ name: 'Classes', path: '/classes' }]} title="Classes & Sunday School" description="Weekly Qur'an, Arabic, Tajweed and Tafseer classes and Dars Hadith with Imam Dr. Zafar Anjum, a monthly Sisters Halaqa, and Sunday School in The Colony, TX.">
   <PageHeader title="Programs at IATC" intro="Classes with Imam Dr. Zafar Anjum, a monthly Sisters Halaqa, and Sunday School for grades K–12." />
 
   {school && (

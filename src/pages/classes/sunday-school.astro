@@ -14,7 +14,7 @@ const contact = s.contact ?? site.phoneSecondary.number;
 const trip = await getEntry('announcements', 'sunday-school-field-trip-2023');
 const TripBody = trip ? (await render(trip)).Content : null;
 ---
-<Base title="Sunday School" description="IATC Sunday School: Islamic education for grades K–12 every Sunday 10:30 AM – 1:30 PM in The Colony, TX. Tuition free; $20/month for snacks and supplies. On-site registration." image={s.flyer ?? undefined} imageAlt={s.flyerAlt}>
+<Base crumbs={[{ name: 'Classes', path: '/classes' }, { name: 'Sunday School', path: '/classes/sunday-school' }]} title="Sunday School" description="IATC Sunday School: Islamic education for grades K–12, Sundays 10:30 AM – 1:30 PM in The Colony, TX. Tuition free; $20/month for snacks and supplies." image={s.flyer ?? undefined} imageAlt={s.flyerAlt}>
   <PageHeader eyebrow="Classes" title={s.title} intro="Islamic education for grades K–12 with qualified teachers and a structured curriculum focused on Quran, Islamic studies, and character development." />
 
   <div class="wrap py-10 md:py-12 grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,360px)] md:items-start">
