@@ -28,6 +28,13 @@ const props = Astro.props;
     <BottomNav />
     <Lightbox />
     <script>
+      // Netlify Identity invite / recovery links land on the home page: load the widget only then.
+      if (/(invite|recovery|confirmation|email_change)_token=/.test(location.hash)) {
+        const s = document.createElement('script');
+        s.src = 'https://identity.netlify.com/v1/netlify-identity-widget.js';
+        s.onload = () => (window as any).netlifyIdentity?.on('login', () => (location.href = '/admin/'));
+        document.head.appendChild(s);
+      }
       // F10: "Get directions" opens Apple Maps on iPhone/iPad, Google Maps elsewhere.
       if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) {
         for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-maps]')) a.href = `https://maps.apple.com/?q=${encodeURIComponent(a.dataset.maps!)}`;

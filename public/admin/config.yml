@@ -1,0 +1,233 @@
+# Decap CMS (PRD F1). Editors sign in with Netlify Identity (invite only); changes are commits via Git Gateway.
+backend:
+  name: git-gateway
+  branch: main
+  commit_messages:
+    create: 'CMS: create {{collection}} "{{slug}}"'
+    update: 'CMS: update {{collection}} "{{slug}}"'
+    delete: 'CMS: delete {{collection}} "{{slug}}"'
+    uploadMedia: 'CMS: upload "{{path}}"'
+    deleteMedia: 'CMS: delete "{{path}}"'
+
+# Draft → In review → Ready. Only admins publish.
+publish_mode: editorial_workflow
+
+site_url: https://iatcus.org
+display_url: https://iatcus.org
+logo_url: /icons/icon-192.png
+
+# Images live next to the code so Astro can shrink them for phones.
+media_folder: src/assets/uploads
+public_folder: ../../assets/uploads
+slug:
+  encoding: ascii
+  clean_accents: true
+
+collections:
+  - name: events
+    label: Events
+    label_singular: Event
+    description: Anything with a date. Past events hide themselves automatically.
+    folder: src/content/events
+    create: true
+    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
+    summary: '{{title}} · {{start | date("MMM D, YYYY")}}'
+    sortable_fields: [start, title]
+    view_filters:
+      - { label: Featured, field: featured, pattern: true }
+      - { label: Drafts, field: draft, pattern: true }
+    fields:
+      - { label: Title, name: title, widget: string }
+      - label: Category
+        name: category
+        widget: select
+        options: [Prayer & Worship, Classes, Sunday School, Sisters, Youth, Community Service, Fundraising, General]
+        default: General
+      - { label: Starts, name: start, widget: datetime, hint: 'Date and start time (Central time).' }
+      - { label: Ends, name: end, widget: datetime, required: false }
+      - label: Repeats
+        name: recurrence
+        widget: select
+        default: none
+        options:
+          - { label: Does not repeat, value: none }
+          - { label: Every week, value: weekly }
+          - { label: 'Monthly, e.g. every 3rd Saturday', value: monthly-nth-weekday }
+          - { label: 'Monthly on a date, e.g. the 15th', value: monthly-day }
+      - label: Repeat rule
+        name: recurrenceRule
+        widget: object
+        required: false
+        collapsed: true
+        hint: 'Only for repeating events. Example: weekday Saturday, which one 3 = every 3rd Saturday.'
+        fields:
+          - { label: Weekday, name: weekday, widget: select, required: false, options: [sun, mon, tue, wed, thu, fri, sat] }
+          - { label: 'Which one (1–4, or -1 for last)', name: nth, widget: number, value_type: int, min: -1, max: 5, required: false }
+          - { label: Day of month, name: day, widget: number, value_type: int, min: 1, max: 31, required: false }
+      - { label: Repeat until, name: recurrenceUntil, widget: datetime, time_format: false, date_format: 'YYYY-MM-DD', format: 'YYYY-MM-DD', required: false }
+      - { label: Location, name: location, widget: select, options: [IATC Musallah, New Masjid site, Other], default: IATC Musallah }
+      - { label: Place name (if Other), name: locationOther, widget: string, required: false }
+      - { label: Address, name: address, widget: string, required: false }
+      - { label: Short summary (shows on cards, max 200 characters), name: summary, widget: text, pattern: ['^[\s\S]{1,200}$', 'Keep it under 200 characters'] }
+      - { label: Full details, name: body, widget: markdown, required: false, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [] }
+      - { label: Flyer, name: flyer, widget: image, required: false, choose_url: false }
+      - { label: Flyer description (required with a flyer), name: flyerAlt, widget: string, required: false, hint: 'One sentence: what, when, where. Example: "Flyer: Food Blessing, Oct 17, 10 AM to 12 PM at Friendship Baptist Church."' }
+      - { label: Contact, name: contact, widget: string, required: false }
+      - { label: Button label, name: ctaLabel, widget: string, required: false, hint: 'e.g. Buy tickets' }
+      - { label: Button link, name: ctaUrl, widget: string, required: false, pattern: ['^https?://', 'Must start with https://'] }
+      - { label: Pin to home page, name: featured, widget: boolean, default: false }
+      - { label: Hide after (optional), name: expires, widget: datetime, time_format: false, date_format: 'YYYY-MM-DD', format: 'YYYY-MM-DD', required: false, hint: 'Leave empty: hides the day after the event ends.' }
+      - { label: Draft (hidden from the site), name: draft, widget: boolean, default: false }
+
+  - name: announcements
+    label: Announcements
+    label_singular: Announcement
+    description: News without an event date, e.g. "Registration open" or a construction update.
+    folder: src/content/announcements
+    create: true
+    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
+    summary: '{{title}} · {{date | date("MMM D, YYYY")}}'
+    fields:
+      - { label: Title, name: title, widget: string }
+      - label: Category
+        name: category
+        widget: select
+        options: [Prayer & Worship, Classes, Sunday School, Sisters, Youth, Community Service, Fundraising, Construction, General]
+        default: General
+        hint: 'Construction posts appear on the New Masjid timeline.'
+      - { label: Date posted, name: date, widget: datetime, time_format: false, date_format: 'YYYY-MM-DD', format: 'YYYY-MM-DD' }
+      - { label: Short summary (max 200 characters), name: summary, widget: text, pattern: ['^[\s\S]{1,200}$', 'Keep it under 200 characters'] }
+      - { label: Full text, name: body, widget: markdown, required: false, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [] }
+      - { label: Image or flyer, name: image, widget: image, required: false, choose_url: false }
+      - { label: Image description (required with an image), name: imageAlt, widget: string, required: false }
+      - { label: Photo gallery, name: gallery, widget: list, required: false, field: { label: Photo, name: photo, widget: image, choose_url: false } }
+      - { label: Gallery description, name: galleryAlt, widget: string, required: false }
+      - { label: Pin to home page, name: featured, widget: boolean, default: false }
+      - { label: Hide after (optional), name: expires, widget: datetime, time_format: false, date_format: 'YYYY-MM-DD', format: 'YYYY-MM-DD', required: false }
+      - { label: Draft (hidden from the site), name: draft, widget: boolean, default: false }
+
+  - name: programs
+    label: Classes & Programs
+    label_singular: Program
+    folder: src/content/programs
+    create: true
+    slug: '{{slug}}'
+    summary: '{{title}} · {{schedule}}'
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Teacher, name: teacher, widget: string, required: false }
+      - { label: Schedule (as people should read it), name: schedule, widget: string, hint: 'e.g. Every Thursday · Tajweed at 8:15 PM · Tafseer at 8:45 PM' }
+      - { label: Days, name: days, widget: select, multiple: true, options: [sun, mon, tue, wed, thu, fri, sat] }
+      - { label: Time, name: timeRule, widget: select, options: [fixed, between Maghrib and Isha, after Isha] }
+      - { label: Who it is for, name: audience, widget: select, options: [all, sisters, children], default: all }
+      - { label: Description, name: description, widget: text, required: false }
+      - { label: Flyer, name: flyer, widget: image, required: false, choose_url: false }
+      - { label: Flyer description (required with a flyer), name: flyerAlt, widget: string, required: false }
+      - { label: Contact phone, name: contact, widget: string, required: false }
+      - { label: Order on the page, name: order, widget: number, value_type: int, default: 10 }
+      - { label: Running now, name: active, widget: boolean, default: true }
+
+  - name: settings
+    label: Site settings
+    editor: { preview: false }
+    files:
+      - name: prayer
+        label: Prayer & iqamah times
+        file: src/content/settings/prayer.json
+        fields:
+          - label: Iqamah times
+            name: iqamah
+            widget: object
+            hint: 'Use 24-hour time like 13:45, or +5 for "5 minutes after adhan".'
+            fields:
+              - { label: Fajr, name: fajr, widget: string, pattern: ['^(\d{1,2}:\d{2}|\+\d{1,3})$', 'Use HH:MM or +N'] }
+              - { label: Dhuhr, name: dhuhr, widget: string, pattern: ['^(\d{1,2}:\d{2}|\+\d{1,3})$', 'Use HH:MM or +N'] }
+              - { label: Asr, name: asr, widget: string, pattern: ['^(\d{1,2}:\d{2}|\+\d{1,3})$', 'Use HH:MM or +N'] }
+              - { label: Maghrib, name: maghrib, widget: string, pattern: ['^(\d{1,2}:\d{2}|\+\d{1,3})$', 'Use HH:MM or +N'] }
+              - { label: Isha, name: isha, widget: string, pattern: ['^(\d{1,2}:\d{2}|\+\d{1,3})$', 'Use HH:MM or +N'] }
+          - label: "Jumu'ah"
+            name: jumuah
+            widget: object
+            fields:
+              - { label: Khutbah, name: khutbah, widget: string, pattern: ['^\d{1,2}:\d{2}$', 'Use 24-hour HH:MM'] }
+              - { label: Iqamah, name: iqamah, widget: string, pattern: ['^\d{1,2}:\d{2}$', 'Use 24-hour HH:MM'] }
+              - { label: Note shown under Jumu'ah, name: note, widget: string, required: false }
+          - { label: Data source, name: source, widget: hidden }
+          - { label: Live endpoint, name: liveEndpoint, widget: hidden }
+          - { label: Calculation, name: calculation, widget: hidden }
+          - { label: Captured from, name: capturedFrom, widget: hidden }
+      - name: site
+        label: Address, phones & donations
+        file: src/content/settings/site.json
+        fields:
+          - { label: Name, name: name, widget: string }
+          - { label: Short name, name: shortName, widget: string }
+          - { label: Tagline, name: tagline, widget: string }
+          - label: Address
+            name: address
+            widget: object
+            fields:
+              - { label: Street, name: line1, widget: string }
+              - { label: City, name: city, widget: string }
+              - { label: State, name: state, widget: string }
+              - { label: ZIP, name: zip, widget: string }
+              - { label: Map location, name: geo, widget: hidden }
+          - { label: New masjid address, name: newMasjidAddress, widget: string }
+          - { label: Note under the address, name: visitAddressNote, widget: string, required: false }
+          - { label: Main phone, name: phone, widget: string }
+          - label: Second phone
+            name: phoneSecondary
+            widget: object
+            fields:
+              - { label: Number, name: number, widget: string }
+              - { label: Label, name: label, widget: string }
+          - { label: Email, name: email, widget: string }
+          - { label: Tax ID, name: taxId, widget: string }
+          - { label: Non-profit line, name: nonprofit, widget: string }
+          - label: Donations
+            name: donate
+            widget: object
+            fields:
+              - { label: Zeffy form link, name: zeffyEmbed, widget: string }
+              - { label: Zelle, name: zelle, widget: string }
+              - { label: Chase Quick Pay, name: chaseQuickPay, widget: string }
+              - { label: Checks payable to, name: checkPayableTo, widget: string }
+              - { label: Check mailing address, name: checkMailTo, widget: string }
+          - label: Construction fundraising (progress bar)
+            name: fundraising
+            widget: object
+            hint: 'The bar on the New Masjid page shows only when Show is on and goal + raised are filled in.'
+            fields:
+              - { label: Goal (USD), name: goal, widget: number, value_type: int, required: false }
+              - { label: Raised so far (USD), name: raised, widget: number, value_type: int, required: false }
+              - { label: As of (text), name: asOf, widget: string, required: false }
+              - { label: Show progress bar, name: show, widget: boolean, default: false }
+          - label: Social links
+            name: social
+            widget: list
+            required: false
+            fields:
+              - { label: Label, name: label, widget: string }
+              - { label: Link, name: url, widget: string }
+          - { label: Copyright line, name: copyright, widget: string }
+      - name: home
+        label: Home page
+        file: src/content/settings/home.json
+        fields:
+          - { label: Heading, name: heroTitle, widget: string }
+          - { label: Welcome text, name: heroText, widget: string }
+          - { label: Arabic greeting, name: heroGreetingArabic, widget: string }
+          - { label: Sections shown, name: sections, widget: select, multiple: true, options: [prayer, comingUp, thisWeek, donate, atTheMasjid, findUs] }
+          - label: Donate band
+            name: donateBand
+            widget: object
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Text, name: text, widget: text }
+          - label: Community page text
+            name: community
+            widget: object
+            fields:
+              - { label: Intro, name: intro, widget: text }
+              - { label: Volunteer text, name: volunteerText, widget: text }
+              - { label: Sponsors (leave empty to hide the section), name: sponsors, widget: string, required: false }

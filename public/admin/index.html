@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>IATC editor</title>
+  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+</head>
+<body>
+  <script src="https://unpkg.com/decap-cms@^3.6.0/dist/decap-cms.js"></script>
+  <script>
+    // Previews use the site's colours and type.
+    CMS.registerPreviewStyle('/admin/preview.css');
+
+    // A flyer or image must always have a one-sentence description (PRD F2, accessibility).
+    const pairs = [['flyer', 'flyerAlt'], ['image', 'imageAlt']];
+    CMS.registerEventListener({
+      name: 'preSave',
+      handler: ({ entry }) => {
+        const data = entry.get('data');
+        for (const [img, alt] of pairs) {
+          if (data.get(img) && !String(data.get(alt) || '').trim()) {
+            const msg = 'Please add a short description of the ' + img + ' before saving (what, when, where). People using screen readers depend on it.';
+            window.alert(msg);
+            throw new Error(msg);
+          }
+        }
+        const gallery = data.get('gallery');
+        if (gallery && gallery.size && !String(data.get('galleryAlt') || '').trim()) {
+          const msg = 'Please add a gallery description before saving.';
+          window.alert(msg);
+          throw new Error(msg);
+        }
+        return data;
+      },
+    });
+  </script>
+</body>
+</html>
