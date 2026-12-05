@@ -1,0 +1,36 @@
+{
+  "color": {
+    "maroon": "#680F1F",
+    "maroonDark": "#4A0A16",
+    "ink": "#1B1B1B",
+    "inkSoft": "#3E3735",
+    "muted": "#5A5250",
+    "ground": "#FBF8F5",
+    "surface": "#FFFFFF",
+    "line": "#E8E0DC",
+    "lineSoft": "#EFE8E5",
+    "tint": "#F5EAEC",
+    "tintRow": "#FBF1F3",
+    "placeholder": "#B89898",
+    "onMaroon": "#FFFFFF",
+    "onMaroonSoft": "#F5D9DE",
+    "footerBg": "#1B1B1B",
+    "footerText": "#E9E4E2",
+    "footerMuted": "#C9BDBA"
+  },
+  "font": {
+    "sans": "Figtree, system-ui, -apple-system, 'Segoe UI', sans-serif",
+    "arabic": "Amiri, 'Noto Naskh Arabic', serif"
+  },
+  "fontSize": {
+    "body": "18px", "small": "16px", "caption": "14px",
+    "h3": "22-23px", "h2": "28-34px", "h1": "clamp(34px, 4.5vw, 52px)",
+    "prayerRow": "20px", "countdown": "28px"
+  },
+  "fontWeight": { "regular": 400, "medium": 500, "semibold": 600, "bold": 700, "heavy": 800 },
+  "lineHeight": { "body": 1.6, "heading": 1.15 },
+  "radius": { "chip": "999px", "button": "999px", "card": "18px", "panel": "22px", "small": "12px", "input": "12px" },
+  "space": { "pageX": "20px", "sectionY": "48-56px", "cardPad": "24px", "gap": "20px" },
+  "tapTarget": { "min": "48px" },
+  "layout": { "maxWidth": "1180px", "breakpoints": { "phone": "0-767px", "tablet": "768px", "desktop": "1024px" } }
+}

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prayer times widget</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&amp;family=Amiri:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<section aria-labelledby="pt-title" style="font-family: Figtree, system-ui, sans-serif; color: #1B1B1B; background: #FFFFFF; border: 1px solid #E8E0DC; border-radius: 20px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 id="pt-title" style="margin: 0; font-size: 26px; font-weight: 800">Today’s Prayer Times</h2>
+<p style="margin: 0; font-size: 17px; color: #5A5250">{{dateLine}}</p>
+<p lang="ar" dir="rtl" style="margin: 0; font-family: Amiri, serif; font-size: 19px; color: #5A5250; text-align: left">{{hijri}}</p>
+</div>
+<div role="status" aria-live="polite" style="background: #F5EAEC; color: #680F1F; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 2px; min-width: 180px">
+<span style="font-size: 15px; font-weight: 600">{{nextLabel}}</span>
+<span style="font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums">{{countdown}}</span>
+</div>
+</div>
+<div role="table" aria-label="Prayer times for today" style="display: flex; flex-direction: column; border: 1px solid #E8E0DC; border-radius: 14px; overflow: hidden">
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); background: #FBF8F5; padding: 10px 16px; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5A5250">
+<span role="columnheader">Prayer</span>
+<span role="columnheader">Adhan</span>
+<span role="columnheader">Iqamah</span>
+</div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<div role="row" style="{{r.rowStyle}}">
+<span role="cell" style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap">
+<span style="font-size: 20px; font-weight: 700">{{r.name}}</span>
+<span lang="ar" style="font-family: Amiri, serif; font-size: 18px; color: {{r.subColor}}">{{r.ar}}</span>
+<sc-if value="{{r.isNext}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; font-weight: 700; background: #680F1F; color: #FFFFFF; border-radius: 999px; padding: 3px 10px">Next</span></sc-if>
+</span>
+<span role="cell" style="font-size: 20px; font-variant-numeric: tabular-nums">{{r.adhan}}</span>
+<span role="cell" style="font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums">{{r.iqamah}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; background: #680F1F; color: #FFFFFF; border-radius: 14px; padding: 16px 18px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; font-weight: 600; color: #F5D9DE">Every Friday</span>
+<span style="font-size: 22px; font-weight: 800">Jumu’ah</span>
+</div>
+<div style="display: flex; gap: 24px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column"><span style="font-size: 14px; color: #F5D9DE">Khutbah</span><span style="font-size: 22px; font-weight: 800">1:45 PM</span></div>
+<div style="display: flex; flex-direction: column"><span style="font-size: 14px; color: #F5D9DE">Iqamah</span><span style="font-size: 22px; font-weight: 800">2:10 PM</span></div>
+</div>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #5A5250; border-top: 1px dashed #D9CBC8; padding-top: 12px"><strong style="color: #680F1F">Placeholder — connect to live source.</strong> Adhan times are calculated live for The Colony (ISNA method, matches the masjid’s FaithfulTimes board). Iqamah times were captured Dec 5, 2026; Khutbah/Iqamah labels for Jumu’ah need confirming.</p>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":560,"height":760}}'>
+class Component extends DCLogic {
+  componentDidMount() { this.timer = setInterval(() => this.forceUpdate(), 30000); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  calc(date) {
+    var lat = 33.0850859, lng = -96.8787468, d2r = Math.PI / 180, r2d = 180 / Math.PI;
+    var fix = function (a, b) { a = a - b * Math.floor(a / b); return a < 0 ? a + b : a; };
+    var y = date.getFullYear(), m = date.getMonth() + 1, day = date.getDate();
+    var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date(Date.UTC(y, m - 1, day, 12)));
+    var tz = +parts.find(function (p) { return p.type === 'hour'; }).value - 12;
+    var Y = y, M = m; if (M <= 2) { Y -= 1; M += 12; }
+    var A = Math.floor(Y / 100), B = 2 - A + Math.floor(A / 4);
+    var jd = Math.floor(365.25 * (Y + 4716)) + Math.floor(30.6001 * (M + 1)) + day + B - 1524.5 - lng / 360;
+    var sun = function (t) { var D = jd - 2451545 + t, g = fix(357.529 + 0.98560028 * D, 360), q = fix(280.459 + 0.98564736 * D, 360);
+      var L = fix(q + 1.915 * Math.sin(g * d2r) + 0.02 * Math.sin(2 * g * d2r), 360), e = 23.439 - 0.00000036 * D;
+      var RA = fix(Math.atan2(Math.cos(e * d2r) * Math.sin(L * d2r), Math.cos(L * d2r)) * r2d, 360) / 15;
+      return { decl: Math.asin(Math.sin(e * d2r) * Math.sin(L * d2r)) * r2d, eqt: q / 15 - fix(RA, 24) }; };
+    var mid = function (t) { return fix(12 - sun(t).eqt, 24); };
+    var ang = function (a, t, ccw) { var D = sun(t).decl;
+      var T = Math.acos((-Math.sin(a * d2r) - Math.sin(D * d2r) * Math.sin(lat * d2r)) / (Math.cos(D * d2r) * Math.cos(lat * d2r))) * r2d / 15;
+      return mid(t) + (ccw ? -T : T); };
+    var asrA = function (t) { var D = sun(t).decl; return -Math.atan(1 / (1 + Math.tan(Math.abs(lat - D) * d2r))) * r2d; };
+    var t = { fajr: 5, sunrise: 6, dhuhr: 12, asr: 13, maghrib: 18, isha: 18 };
+    for (var i = 0; i < 2; i++) { var p = {}; for (var k in t) p[k] = t[k] / 24;
+      t = { fajr: ang(15, p.fajr, 1), sunrise: ang(0.833, p.sunrise, 1), dhuhr: mid(p.dhuhr), asr: ang(asrA(p.asr), p.asr), maghrib: ang(0.833, p.maghrib), isha: ang(15, p.isha) }; }
+    var out = {}; for (var k2 in t) out[k2] = Math.round(fix(t[k2] + tz - lng / 15, 24) * 60);
+    return out;
+  }
+  fmt(min) { var h = Math.floor(min / 60) % 24, mm = String(min % 60).padStart(2, '0'); return ((h + 11) % 12 + 1) + ':' + mm + (h < 12 ? ' AM' : ' PM'); }
+  renderVals() {
+    var now = new Date();
+    var nowParts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(now);
+    var nowMin = +nowParts.find(function (p) { return p.type === 'hour'; }).value * 60 + +nowParts.find(function (p) { return p.type === 'minute'; }).value;
+    var a = this.calc(now);
+    var iq = { fajr: 390, dhuhr: 825, asr: 960, maghrib: a.maghrib + 5, isha: 1155 };
+    var list = [
+      { key: 'fajr', name: 'Fajr', ar: 'الفجر', adhan: a.fajr, iq: iq.fajr },
+      { key: 'sunrise', name: 'Sunrise', ar: 'الشروق', adhan: a.sunrise, iq: null },
+      { key: 'dhuhr', name: 'Dhuhr', ar: 'الظهر', adhan: a.dhuhr, iq: iq.dhuhr },
+      { key: 'asr', name: 'Asr', ar: 'العصر', adhan: a.asr, iq: iq.asr },
+      { key: 'maghrib', name: 'Maghrib', ar: 'المغرب', adhan: a.maghrib, iq: iq.maghrib },
+      { key: 'isha', name: 'Isha', ar: 'العشاء', adhan: a.isha, iq: iq.isha }
+    ];
+    var next = null;
+    for (var i = 0; i < list.length; i++) { var l = list[i]; var target = l.iq != null ? l.iq : l.adhan; if (l.key !== 'sunrise' && target > nowMin) { next = l; break; } }
+    var mins = next ? (next.iq - nowMin) : (list[0].iq + 1440 - nowMin);
+    var nextName = next ? next.name : 'Fajr';
+    var self = this;
+    var rows = list.map(function (l) {
+      var isNext = l.key === (next ? next.key : 'fajr');
+      return { name: l.name, ar: l.ar, adhan: self.fmt(l.adhan), iqamah: l.iq == null ? '—' : self.fmt(l.iq), isNext: isNext,
+        subColor: '#5A5250',
+        rowStyle: 'display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); align-items: center; padding: 14px 16px; min-height: 56px; box-sizing: border-box; border-top: 1px solid #EFE8E5; ' + (isNext ? 'background: #FBF1F3; box-shadow: inset 4px 0 0 #680F1F;' : 'background: #FFFFFF;') + (l.key === 'sunrise' ? ' color: #5A5250;' : '') };
+    });
+    var dateLine = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(now);
+    var hijri = '';
+    try { hijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { timeZone: 'America/Chicago', day: 'numeric', month: 'long', year: 'numeric' }).format(now); } catch (e) { hijri = ''; }
+    return { rows: rows, dateLine: dateLine, hijri: hijri, nextLabel: nextName + ' iqamah in', countdown: Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm' };
+  }
+}
+</script>
+</body>
+</html>

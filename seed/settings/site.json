@@ -1,0 +1,39 @@
+{
+  "name": "Islamic Association of The Colony",
+  "shortName": "IATC",
+  "tagline": "A welcoming masjid serving The Colony, Frisco, and surrounding communities.",
+  "address": {
+    "line1": "5201 South Colony Blvd., Suite 535",
+    "city": "The Colony",
+    "state": "Texas",
+    "zip": "75056",
+    "geo": {
+      "lat": 33.0850859,
+      "lng": -96.8787468
+    }
+  },
+  "newMasjidAddress": "4803 South Colony Blvd, The Colony, 75056",
+  "visitAddressNote": "[CONFIRM which address visitors should use today]",
+  "phone": "469-277-7248",
+  "phoneSecondary": {
+    "number": "972-971-0554",
+    "label": "Sunday School and Sisters Halaqa"
+  },
+  "email": "iatcus@gmail.com",
+  "taxId": "61-1662659",
+  "nonprofit": "501(c)(3) Tax exempt Non Profit Organization",
+  "donate": {
+    "zeffyEmbed": "https://www.zeffy.com/embed/donation-form/your-donation-2",
+    "zelle": "iatcus@gmail.com",
+    "chaseQuickPay": "iatcus@gmail.com",
+    "checkPayableTo": "Islamic Association of the Colony",
+    "checkMailTo": "5201 South Colony Blvd, Suite 535, The Colony, TX 75056"
+  },
+  "fundraising": {
+    "goal": null,
+    "raised": null,
+    "asOf": null,
+    "show": false
+  },
+  "copyright": "Copyright © 2026 Islamic Association of The Colony - All Rights Reserved."
+}

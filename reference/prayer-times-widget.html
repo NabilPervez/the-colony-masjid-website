@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IATC Prayer Times</title>
+<style>
+:root{--maroon:#680F1F;--ink:#1B1B1B;--muted:#5A5250;--line:#E8E0DC;--tint:#F5EAEC;--ground:#FBF8F5}
+body{margin:0;font-family:Figtree,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--ground);color:var(--ink);font-size:18px}
+.pt{max-width:560px;margin:16px auto;background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-sizing:border-box}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end}
+h2{margin:0;font-size:26px}.sub{margin:4px 0 0;color:var(--muted)}.ar{font-family:Amiri,serif}
+.next{background:var(--tint);color:var(--maroon);border-radius:14px;padding:10px 16px}
+.next b{display:block;font-size:28px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;margin-top:16px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th{background:var(--ground);text-align:left;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 14px}
+td{padding:14px;border-top:1px solid #EFE8E5;font-size:20px;font-variant-numeric:tabular-nums}
+tr.is-next td{background:#FBF1F3}tr.is-next td:first-child{box-shadow:inset 4px 0 0 var(--maroon)}
+.tag{font-size:13px;background:var(--maroon);color:#fff;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:middle}
+.jum{margin-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;background:var(--maroon);color:#fff;border-radius:14px;padding:14px 18px}
+.jum small{color:#F5D9DE;display:block}.jum b{font-size:22px}
+.note{font-size:14px;color:var(--muted);margin:14px 0 0}
+</style>
+</head>
+<body>
+<section class="pt" aria-labelledby="pt-h">
+  <div class="top">
+    <div><h2 id="pt-h">Today’s Prayer Times</h2><p class="sub" id="date"></p><p class="sub ar" lang="ar" id="hijri"></p></div>
+    <div class="next" role="status" aria-live="polite"><span id="nextLabel"></span><b id="countdown"></b></div>
+  </div>
+  <table><thead><tr><th>Prayer</th><th>Adhan</th><th>Iqamah</th></tr></thead><tbody id="rows"></tbody></table>
+  <div class="jum"><div><small>Every Friday</small><b>Jumu’ah</b></div>
+    <div style="display:flex;gap:22px"><div><small>Khutbah</small><b id="jk"></b></div><div><small>Iqamah</small><b id="ji"></b></div></div></div>
+  <p class="note" id="src"></p>
+</section>
+<script>
+/* ===== Masjid settings: edit these, nothing else ===== */
+const CONFIG = {
+  lat: 33.0850859, lng: -96.8787468, tz: 'America/Chicago',   // 5201 S Colony Blvd, The Colony TX
+  // Iqamah: fixed "HH:MM" (24h) or "+N" = N minutes after adhan. Captured from FaithfulTimes on 2026-12-05.
+  iqamah: { fajr: '06:30', dhuhr: '13:45', asr: '16:00', maghrib: '+5', isha: '19:15' },
+  jumuah: { khutbah: '13:45', iqamah: '14:10' },
+  // Optional: same-origin proxy to the FaithfulTimes feed (see netlify/functions/prayer-times.js).
+  // When it answers, its adhan + iqamah times replace the calculated ones.
+  liveUrl: '/.netlify/functions/prayer-times'
+};
+/* ===================================================== */
+// Compact ISNA prayer-time calculation (PrayTimes.org method). Fajr/Isha 15°, Asr Shafi.
+function prayerTimes(date, lat, lng, tzName){
+  const d2r=Math.PI/180, r2d=180/Math.PI, fix=(a,b)=>{a=a-b*Math.floor(a/b);return a<0?a+b:a};
+  const y=date.getFullYear(), m=date.getMonth()+1, day=date.getDate();
+  // timezone offset (hours) for this date in tzName
+  const noon=new Date(Date.UTC(y,m-1,day,12));
+  const parts=new Intl.DateTimeFormat('en-US',{timeZone:tzName,hour:'numeric',hourCycle:'h23'}).formatToParts(noon);
+  const tz=+parts.find(p=>p.type==='hour').value-12;
+  let Y=y,M=m; if(M<=2){Y-=1;M+=12}
+  const A=Math.floor(Y/100), B=2-A+Math.floor(A/4);
+  const jd=Math.floor(365.25*(Y+4716))+Math.floor(30.6001*(M+1))+day+B-1524.5 - lng/(15*24);
+  const sun=t=>{const D=jd-2451545+t, g=fix(357.529+0.98560028*D,360), q=fix(280.459+0.98564736*D,360),
+    L=fix(q+1.915*Math.sin(g*d2r)+0.020*Math.sin(2*g*d2r),360), e=23.439-0.00000036*D,
+    RA=fix(Math.atan2(Math.cos(e*d2r)*Math.sin(L*d2r),Math.cos(L*d2r))*r2d,360)/15;
+    return {decl:Math.asin(Math.sin(e*d2r)*Math.sin(L*d2r))*r2d, eqt:q/15-fix(RA,24)}};
+  const fixh=h=>fix(h,24), mid=t=>fixh(12-sun(t).eqt);
+  const ang=(a,t,ccw)=>{const s=sun(t), D=s.decl;
+    const T=Math.acos((-Math.sin(a*d2r)-Math.sin(D*d2r)*Math.sin(lat*d2r))/(Math.cos(D*d2r)*Math.cos(lat*d2r)))*r2d/15;
+    return mid(t)+(ccw?-T:T)};
+  const asrA=t=>{const D=sun(t).decl;return -Math.atan(1/(1+Math.tan(Math.abs(lat-D)*d2r)))*r2d};
+  let t={fajr:5,sunrise:6,dhuhr:12,asr:13,maghrib:18,isha:18};
+  for(let i=0;i<2;i++){const p={}; for(const k in t)p[k]=t[k]/24;
+    t={fajr:ang(15,p.fajr,1),sunrise:ang(0.833,p.sunrise,1),dhuhr:mid(p.dhuhr),asr:ang(asrA(p.asr),p.asr),maghrib:ang(0.833,p.maghrib),isha:ang(15,p.isha)}}
+  const out={}; for(const k in t){const h=t[k]+tz-lng/15; out[k]=Math.round(fixh(h)*60)} // minutes after midnight
+  return out;
+}
+
+
+const NAMES=[['fajr','Fajr','الفجر'],['sunrise','Sunrise','الشروق'],['dhuhr','Dhuhr','الظهر'],['asr','Asr','العصر'],['maghrib','Maghrib','المغرب'],['isha','Isha','العشاء']];
+const toMin=s=>{const[h,m]=s.split(':').map(Number);return h*60+m};
+const fmt=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60);return ((h+11)%12+1)+':'+String(m%60).padStart(2,'0')+(h<12?' AM':' PM')};
+function nowMin(){const p=new Intl.DateTimeFormat('en-US',{timeZone:CONFIG.tz,hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date());return +p.find(x=>x.type==='hour').value*60+ +p.find(x=>x.type==='minute').value}
+let live=null, source='calc';
+async function loadLive(){
+  if(!CONFIG.liveUrl) return;
+  try{const r=await fetch(CONFIG.liveUrl,{cache:'no-store'}); if(!r.ok) return; const j=await r.json();
+    const m={}; for(const p of j.prayerTimes||[]){const k=p.nameEn.toLowerCase().replace(/[^a-z]/g,''); m[k]={adhan:toMin(p.athanTime), iq:p.iqama?toMin(p.iqama):null}}
+    if(m.fajr&&m.isha){live=m; source='live'}
+  }catch(e){}
+}
+function render(){
+  const now=new Date(), a=prayerTimes(now,CONFIG.lat,CONFIG.lng,CONFIG.tz), n=nowMin();
+  const rows=NAMES.map(([k,en,ar])=>{
+    let adhan=a[k], iq=null;
+    if(k!=='sunrise'){const c=CONFIG.iqamah[k]; iq=c.startsWith('+')?adhan+ +c.slice(1):toMin(c)}
+    if(live&&live[k]){adhan=live[k].adhan; if(live[k].iq!=null) iq=live[k].iq}
+    return {k,en,ar,adhan,iq};
+  });
+  const next=rows.find(r=>r.k!=='sunrise'&&r.iq>n)||rows[0];
+  const mins=next.iq>n?next.iq-n:next.iq+1440-n;
+  document.getElementById('rows').innerHTML=rows.map(r=>`<tr class="${r===next?'is-next':''}"><td><b>${r.en}</b> <span class="ar" lang="ar">${r.ar}</span>${r===next?'<span class="tag">Next</span>':''}</td><td>${fmt(r.adhan)}</td><td><b>${r.iq==null?'—':fmt(r.iq)}</b></td></tr>`).join('');
+  document.getElementById('nextLabel').textContent=next.en+' iqamah in';
+  document.getElementById('countdown').textContent=Math.floor(mins/60)+'h '+(mins%60)+'m';
+  document.getElementById('date').textContent=new Intl.DateTimeFormat('en-US',{timeZone:CONFIG.tz,weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(now);
+  try{document.getElementById('hijri').textContent=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{timeZone:CONFIG.tz,day:'numeric',month:'long',year:'numeric'}).format(now)}catch(e){}
+  const jk=live&&live.jumuah?live.jumuah.adhan:toMin(CONFIG.jumuah.khutbah), ji=live&&live.jumuah&&live.jumuah.iq!=null?live.jumuah.iq:toMin(CONFIG.jumuah.iqamah);
+  document.getElementById('jk').textContent=fmt(jk); document.getElementById('ji').textContent=fmt(ji);
+  document.getElementById('src').textContent=source==='live'?'Times from the masjid\u2019s FaithfulTimes board.':'Adhan calculated for The Colony (ISNA method). Iqamah from the masjid schedule.';
+}
+render(); setInterval(render,30000); loadLive().then(render);
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "heroTitle": "Islamic Association of The Colony",
+  "heroText": "A welcoming masjid serving The Colony, Frisco, and surrounding communities.",
+  "heroGreetingArabic": "السلام عليكم",
+  "sections": [
+    "prayer",
+    "comingUp",
+    "thisWeek",
+    "donate",
+    "atTheMasjid",
+    "findUs"
+  ],
+  "donateBand": {
+    "title": "Masjid Construction Project",
+    "text": "Our new masjid construction is underway. Help us build a permanent home for our growing community."
+  },
+  "community": {
+    "intro": "We are committed to improving the lives of others. We are proud partners with the city and others.",
+    "volunteerText": "Join our team of volunteers and make a difference in the lives of others.",
+    "sponsors": "[ADD SPONSOR LOGOS or remove section]"
+  }
+}

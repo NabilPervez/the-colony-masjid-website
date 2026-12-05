@@ -1,0 +1,50 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+
+# Old GoDaddy URLs -> new routes (PRD §5)
+[[redirects]]
+  from = "/prayer-time"
+  to = "/prayer-times"
+  status = 301
+[[redirects]]
+  from = "/community-announcements"
+  to = "/events"
+  status = 301
+[[redirects]]
+  from = "/sunday-school"
+  to = "/classes/sunday-school"
+  status = 301
+[[redirects]]
+  from = "/programs"
+  to = "/classes"
+  status = 301
+[[redirects]]
+  from = "/construction"
+  to = "/new-masjid"
+  status = 301
+[[redirects]]
+  from = "/contact"
+  to = "/visit"
+  status = 301
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

@@ -1,0 +1,26 @@
+{
+  "source": "faithfultimes-proxy-with-fallback",
+  "liveEndpoint": "/.netlify/functions/prayer-times",
+  "calculation": {
+    "method": "ISNA",
+    "fajrAngle": 15,
+    "ishaAngle": 15,
+    "asr": "standard",
+    "timezone": "America/Chicago",
+    "lat": 33.0850859,
+    "lng": -96.8787468
+  },
+  "iqamah": {
+    "fajr": "06:30",
+    "dhuhr": "13:45",
+    "asr": "16:00",
+    "maghrib": "+5",
+    "isha": "19:15"
+  },
+  "jumuah": {
+    "khutbah": "13:45",
+    "iqamah": "14:10",
+    "note": "[CONFIRM khutbah vs iqamah labels]"
+  },
+  "capturedFrom": "FaithfulTimes board, 2026-12-05 08:38 CST"
+}
