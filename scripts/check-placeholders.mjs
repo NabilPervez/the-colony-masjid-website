@@ -1,5 +1,5 @@
 // Lists every [CONFIRM…] / [ADD…] placeholder left on public pages in dist/.
-// Exits non-zero only on Netlify production builds (CONTEXT=production), so previews still deploy.
+// Exits non-zero only when LAUNCH=true, so demo and preview deploys still build.
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
@@ -26,7 +26,8 @@ if (unique.length) {
   for (const h of unique) console.log('  ' + h);
 } else console.log('check:placeholders: clean.');
 
-if (unique.length && process.env.CONTEXT === 'production') {
+// Blocks only the real launch build (LAUNCH=true in Netlify env). Demo deploys still build.
+if (unique.length && process.env.LAUNCH === 'true') {
   console.error('Production build blocked: resolve the placeholders above in the CMS.');
   process.exit(1);
 }

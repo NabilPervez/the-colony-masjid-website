@@ -3,7 +3,7 @@
 Status as of 2026-12-05: **built, not launched.** Everything below needs a person (leadership answers, Netlify/GoDaddy accounts, real phones).
 
 ## 1. Leadership answers (PRD §10): each one clears a placeholder
-`npm run check:placeholders` lists where each appears. The production build fails until all are resolved.
+`npm run check:placeholders` lists where each appears. A launch build (`LAUNCH=true`) fails until all are resolved.
 
 | # | Question | Where to fix it | Placeholder on the site |
 |---|---|---|---|
@@ -22,7 +22,7 @@ Also flagged in content: city officials' visit date (from photo files), Dec 2025
 
 ## 2. Before DNS
 - [ ] Netlify site created from `NabilPervez/the-colony-masjid-website`, badge removed, Identity + Git Gateway on, `BUILD_HOOK_URL` set.
-- [ ] All placeholders resolved; `npm run build` passes with `CONTEXT=production`.
+- [ ] All placeholders resolved, then set `LAUNCH=true` in Netlify → Environment variables. Until then the site deploys as a hidden demo: placeholders allowed, `robots.txt` blocks search engines.
 - [ ] Lighthouse mobile on every page: Performance ≥90, Accessibility ≥95, Best Practices ≥95, SEO ≥95.
 - [ ] Real-device test: one Android, one iPhone, system text at largest size. Prayer card, Menu sheet, bottom bar, flyer zoom/share, each form.
 - [ ] Two volunteers each publish a test event with a flyer from their phone, unaided, in ≤5 minutes; an admin approves it.

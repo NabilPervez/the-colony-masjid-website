@@ -91,7 +91,7 @@ else {
 }
 const robots = existsSync(join(ROOT, 'robots.txt')) ? readFileSync(join(ROOT, 'robots.txt'), 'utf8') : '';
 if (!robots) err('robots.txt', 'missing');
-else if (!process.env.CONTEXT || process.env.CONTEXT === 'production') {
+else if (!process.env.CONTEXT || process.env.LAUNCH === 'true') {
   if (!/Disallow: \/admin/.test(robots)) err('robots.txt', 'does not disallow /admin');
   if (!robots.includes(`Sitemap: ${SITE}/sitemap.xml`)) err('robots.txt', 'no Sitemap line');
 }
