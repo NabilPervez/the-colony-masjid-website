@@ -1,0 +1,135 @@
+---
+// Prayer times card (PRD F3). Today's times are rendered at build so they show with no JS;
+// the script then recomputes for the visitor's current day, highlights the next prayer,
+// counts down, and swaps in live FaithfulTimes data when the proxy answers.
+import { prayer } from '../lib/settings';
+import { calcTimes, dayRows, nextPrayer, fmt, fmtCountdown, toMin } from '../lib/prayer';
+import { today, fmtLong, minutesInTz } from '../lib/dates';
+
+interface Props { headingLevel?: 'h1' | 'h2'; compact?: boolean; id?: string }
+const { headingLevel = 'h2', compact = false, id = 'prayer' } = Astro.props;
+const H = headingLevel;
+
+const day = today();
+const rows = dayRows(calcTimes(day, prayer.calculation), prayer.iqamah);
+const next = nextPrayer(rows, minutesInTz(new Date()));
+let hijri = '';
+try {
+  hijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { timeZone: prayer.calculation.timezone, day: 'numeric', month: 'long', year: 'numeric' })
+    .format(new Date(`${day}T18:00:00Z`));
+} catch {}
+const cfg = JSON.stringify({ calc: prayer.calculation, iqamah: prayer.iqamah, jumuah: prayer.jumuah, live: prayer.liveEndpoint });
+const jumuahNote = prayer.jumuah.note;
+---
+<section class="prayer-card bg-white border border-line rounded-[20px] p-5 md:p-6" aria-labelledby={`${id}-h`} data-prayer={cfg}>
+  <div class="flex flex-wrap justify-between gap-3 items-end">
+    <div>
+      <H id={`${id}-h`} class="text-[26px] md:text-[28px]">Today’s Prayer Times</H>
+      <p class="text-muted mt-1" data-p="date">{fmtLong(day)}</p>
+      {hijri && <p class="text-muted text-xl" lang="ar" dir="rtl" data-p="hijri">{hijri}</p>}
+    </div>
+    <div class="bg-tint text-maroon rounded-[14px] px-4 py-2.5">
+      <span data-p="next-label">{next.row.en} iqamah in</span>
+      <b class="block text-[28px] leading-tight tabular-nums" data-p="countdown">{fmtCountdown(next.minutes)}</b>
+      <span class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-p="live"></span>
+    </div>
+  </div>
+
+  <table class="w-full mt-4 border-separate border-spacing-0 border border-line rounded-[14px] overflow-hidden tabular-nums">
+    <caption class="sr-only">Adhan and iqamah times for today</caption>
+    <thead>
+      <tr class="bg-ground text-left text-sm tracking-[0.06em] uppercase text-muted">
+        <th scope="col" class="px-3 py-2.5 font-bold">Prayer</th>
+        <th scope="col" class="px-3 py-2.5 font-bold">Adhan</th>
+        <th scope="col" class="px-3 py-2.5 font-bold">Iqamah</th>
+      </tr>
+    </thead>
+    <tbody data-p="rows">
+      {rows.map((r) => (
+        <tr data-key={r.key} class:list={[r.key === next.row.key && 'is-next']}>
+          <th scope="row" class="px-3 py-3 border-t border-line-soft text-left font-normal">
+            <b class="text-[19px]">{r.en}</b><span lang="ar" class="block text-lg leading-tight text-muted">{r.ar}</span>
+            <span class="next-tag">Next</span>
+          </th>
+          <td class="px-3 py-3 border-t border-line-soft text-[19px] whitespace-nowrap" data-c="adhan">{fmt(r.adhan)}</td>
+          <td class="px-3 py-3 border-t border-line-soft text-[19px] font-bold whitespace-nowrap" data-c="iq">{r.iqamah == null ? '—' : fmt(r.iqamah)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <div class="mt-3.5 flex flex-wrap justify-between gap-3 bg-maroon text-white rounded-[14px] px-4.5 py-3.5">
+    <div><small class="block text-on-maroon-soft text-[15px]">Every Friday</small><b class="text-[22px]">Jumu’ah</b></div>
+    <div class="flex gap-6">
+      <div><small class="block text-on-maroon-soft text-[15px]">Khutbah</small><b class="text-[22px] tabular-nums" data-p="jk">{fmt(toMin(prayer.jumuah.khutbah))}</b></div>
+      <div><small class="block text-on-maroon-soft text-[15px]">Iqamah</small><b class="text-[22px] tabular-nums" data-p="ji">{fmt(toMin(prayer.jumuah.iqamah))}</b></div>
+    </div>
+  </div>
+  {jumuahNote && <p class="mt-2 text-sm"><span class="placeholder-flag">{jumuahNote}</span></p>}
+  {!compact && <p class="text-sm text-muted mt-3.5" data-p="src">Adhan calculated for The Colony (ISNA method). Iqamah from the masjid schedule.</p>}
+  <slot />
+</section>
+
+<style>
+  .prayer-card tr.is-next > * { background: var(--color-tint-row); }
+  .prayer-card tr.is-next > th { box-shadow: inset 4px 0 0 var(--color-maroon); }
+  .prayer-card .next-tag { display: none; font-size: 13px; font-weight: 700; background: var(--color-maroon); color: #fff; border-radius: 999px; padding: 2px 9px; margin-left: 4px; vertical-align: middle; }
+  .prayer-card tr.is-next .next-tag { display: inline-block; }
+  @media (max-width: 380px) { .prayer-card th, .prayer-card td { padding-inline: 8px; } }
+</style>
+
+<script>
+  import { calcTimes, dayRows, nextPrayer, parseLive, fmt, fmtCountdown, toMin, type LiveData } from '../lib/prayer';
+  import { ymdInTz, minutesInTz, fmtLong } from '../lib/dates';
+
+  for (const card of document.querySelectorAll<HTMLElement>('[data-prayer]')) {
+    const cfg = JSON.parse(card.dataset.prayer!);
+    const tz = cfg.calc.timezone;
+    const $ = (k: string) => card.querySelector<HTMLElement>(`[data-p="${k}"]`);
+    let live: LiveData | null = null;
+    let lastAnnounced = '';
+
+    const render = () => {
+      const now = new Date();
+      const day = ymdInTz(now, tz);
+      const rows = dayRows(calcTimes(day, cfg.calc), cfg.iqamah, live);
+      const n = nextPrayer(rows, minutesInTz(now, tz));
+      for (const r of rows) {
+        const tr = card.querySelector<HTMLTableRowElement>(`tr[data-key="${r.key}"]`);
+        if (!tr) continue;
+        tr.classList.toggle('is-next', r.key === n.row.key);
+        tr.querySelector('[data-c="adhan"]')!.textContent = fmt(r.adhan);
+        tr.querySelector('[data-c="iq"]')!.textContent = r.iqamah == null ? '—' : fmt(r.iqamah);
+      }
+      const label = `${n.tomorrow ? 'Tomorrow’s ' : ''}${n.row.en} iqamah in`;
+      $('next-label')!.textContent = label;
+      $('countdown')!.textContent = fmtCountdown(n.minutes);
+      $('date')!.textContent = fmtLong(day);
+      try {
+        const h = $('hijri');
+        if (h) h.textContent = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { timeZone: tz, day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+      } catch {}
+      if (live?.jumuah) {
+        $('jk')!.textContent = fmt(live.jumuah.adhan);
+        if (live.jumuah.iq != null) $('ji')!.textContent = fmt(live.jumuah.iq);
+      } else {
+        $('jk')!.textContent = fmt(toMin(cfg.jumuah.khutbah));
+        $('ji')!.textContent = fmt(toMin(cfg.jumuah.iqamah));
+      }
+      const src = $('src');
+      if (src) src.textContent = live ? 'Times from the masjid’s FaithfulTimes board.' : 'Adhan calculated for The Colony (ISNA method). Iqamah from the masjid schedule.';
+      // Polite live region: at most one announcement per minute, and only when the next prayer changes.
+      const msg = `${n.row.en} iqamah at ${fmt(n.row.iqamah!)}`;
+      if (msg !== lastAnnounced) { lastAnnounced = msg; $('live')!.textContent = `Next: ${msg}`; }
+    };
+
+    render();
+    setInterval(render, 30_000);
+    if (cfg.live) {
+      fetch(cfg.live, { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => { live = j ? parseLive(j) : null; render(); })
+        .catch(() => {});
+    }
+  }
+</script>

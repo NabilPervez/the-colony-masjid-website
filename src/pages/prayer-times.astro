@@ -1,9 +1,93 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
+import PrayerCard from '../components/PrayerCard.astro';
+import Icon from '../components/Icon.astro';
+import { prayer, site } from '../lib/settings';
+import { calcTimes, fmt, toMin } from '../lib/prayer';
+import { today, parseYmd, addDays, weekdayOf } from '../lib/dates';
 
+const t = today();
+const { y, m } = parseYmd(t);
+const monthName = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 1)));
+const days: { ymd: string; d: number; wd: string; times: ReturnType<typeof calcTimes> }[] = [];
+for (let s = `${y}-${String(m).padStart(2, '0')}-01`; parseYmd(s).m === m; s = addDays(s, 1)) {
+  days.push({ ymd: s, d: parseYmd(s).d, wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][weekdayOf(s)], times: calcTimes(s, prayer.calculation) });
+}
+const short = (min: number) => fmt(min).replace(/ (AM|PM)$/, '');
+const iqText = (k: 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha') => {
+  const v = prayer.iqamah[k];
+  return v.startsWith('+') ? `${v.slice(1)} min after adhan` : fmt(toMin(v));
+};
 ---
-<Base title="Prayer Times" description="Today's adhan and iqamah times at IATC, The Colony, TX.">
-  <PageHeader title="Prayer Times" />
-  <div class="wrap py-10"><p>Prayer times arrive in Sprint 2.</p></div>
+<Base title="Prayer Times" description={`Today's adhan and iqamah times, Jumu'ah (Khutbah ${fmt(toMin(prayer.jumuah.khutbah))}, Iqamah ${fmt(toMin(prayer.jumuah.iqamah))}) and the ${monthName} timetable for ${site.name}, The Colony, TX.`}>
+  <PageHeader title="Prayer Times" intro="Daily adhan and iqamah times at the masjid, Jumu’ah every Friday, and this month’s timetable." />
+
+  <div class="wrap py-8 md:py-12 grid gap-10 lg:grid-cols-[minmax(0,560px)_1fr] lg:items-start">
+    <PrayerCard id="today" />
+
+    <section aria-labelledby="iq-h" class="card flex flex-col gap-3 no-print">
+      <h2 id="iq-h" class="text-2xl">Iqamah schedule</h2>
+      <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-lg">
+        <dt class="font-bold">Fajr</dt><dd>{iqText('fajr')}</dd>
+        <dt class="font-bold">Dhuhr</dt><dd>{iqText('dhuhr')}</dd>
+        <dt class="font-bold">Asr</dt><dd>{iqText('asr')}</dd>
+        <dt class="font-bold">Maghrib</dt><dd>{iqText('maghrib')}</dd>
+        <dt class="font-bold">Isha</dt><dd>{iqText('isha')}</dd>
+        <dt class="font-bold">Jumu’ah</dt><dd>Khutbah {fmt(toMin(prayer.jumuah.khutbah))} · Iqamah {fmt(toMin(prayer.jumuah.iqamah))}</dd>
+      </dl>
+      <p class="text-muted text-base">Iqamah times can change with the seasons. The masjid board is always the final word.</p>
+      <div class="flex flex-wrap gap-3 mt-2">
+        <a class="btn btn-primary" href="/jumuah.ics" download="iatc-jumuah.ics"><Icon name="plus" size={20} /> Add Jumu’ah to calendar</a>
+        <button type="button" class="btn btn-outline" data-print><Icon name="print" size={20} /> Print timetable</button>
+      </div>
+    </section>
+  </div>
+
+  <section aria-labelledby="month-h" class="wrap pb-14">
+    <h2 id="month-h" class="text-[28px] md:text-[32px] mb-1">{monthName} timetable</h2>
+    <p class="text-muted mb-4">Adhan times for The Colony, TX (ISNA method). Fajr and Sunrise are AM; the rest are PM.</p>
+    <div class="bg-white border border-line rounded-[18px] overflow-hidden">
+      <table class="month w-full border-collapse tabular-nums text-center">
+        <caption class="sr-only">Adhan times for every day in {monthName}</caption>
+        <thead class="bg-ground text-muted">
+          <tr>
+            <th scope="col">Date</th><th scope="col">Fajr</th><th scope="col">Sun&shy;rise</th><th scope="col">Dhuhr</th>
+            <th scope="col">Asr</th><th scope="col">Magh&shy;rib</th><th scope="col">Isha</th>
+          </tr>
+        </thead>
+        <tbody>
+          {days.map((d) => (
+            <tr class:list={[d.ymd === t && 'is-today', d.wd === 'Fri' && 'is-fri']} aria-current={d.ymd === t ? 'date' : undefined}>
+              <th scope="row"><span class="font-bold">{d.d}</span><span class="block text-muted font-normal text-[13px] leading-none">{d.wd}</span></th>
+              <td>{short(d.times.fajr)}</td><td>{short(d.times.sunrise)}</td><td>{short(d.times.dhuhr)}</td>
+              <td>{short(d.times.asr)}</td><td>{short(d.times.maghrib)}</td><td>{short(d.times.isha)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
 </Base>
+
+<style>
+  .month { table-layout: fixed; }
+  .month th, .month td { padding: 8px 1px; border-top: 1px solid var(--color-line-soft); font-size: 15px; }
+  .month th:first-child { width: 13%; }
+  .month thead th { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; font-weight: 700; border-top: 0; hyphens: manual; }
+  .month tbody th { text-align: left; padding-left: 8px; white-space: nowrap; }
+  .month thead th { font-size: 11px; letter-spacing: 0; }
+  .month tr.is-fri { background: var(--color-ground); }
+  .month tr.is-today { background: var(--color-tint-row); box-shadow: inset 4px 0 0 var(--color-maroon); }
+  @media (min-width: 640px) { .month th, .month td { font-size: 18px; padding: 10px 8px; } .month thead th { font-size: 13px; letter-spacing: .04em; } }
+  @media print {
+    :global(header), :global(footer), :global(nav), :global(.no-print), :global(.prayer-card), :global(main > section:first-child) { display: none !important; }
+    :global(body) { padding: 0 !important; background: #fff; font-size: 12pt; }
+    .month th, .month td { padding: 3px; font-size: 10pt; }
+    .month tr.is-today { box-shadow: none; }
+  }
+</style>
+
+<script>
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+</script>
