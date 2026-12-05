@@ -51,8 +51,8 @@ const jumuahNote = prayer.jumuah.note;
             <b class="text-[19px]">{r.en}</b><span lang="ar" class="block text-lg leading-tight text-muted">{r.ar}</span>
             <span class="next-tag">Next</span>
           </th>
-          <td class="px-3 py-3 border-t border-line-soft text-[19px] whitespace-nowrap" data-c="adhan">{fmt(r.adhan)}</td>
-          <td class="px-3 py-3 border-t border-line-soft text-[19px] font-bold whitespace-nowrap" data-c="iq">{r.iqamah == null ? '—' : fmt(r.iqamah)}</td>
+          <td class="px-3 py-3 border-t border-line-soft text-[19px] whitespace-nowrap" data-label="Adhan" data-c="adhan">{fmt(r.adhan)}</td>
+          <td class="px-3 py-3 border-t border-line-soft text-[19px] font-bold whitespace-nowrap" data-label="Iqamah" data-c="iq">{r.iqamah == null ? '—' : fmt(r.iqamah)}</td>
         </tr>
       ))}
     </tbody>
@@ -76,6 +76,14 @@ const jumuahNote = prayer.jumuah.note;
   .prayer-card .next-tag { display: none; font-size: 13px; font-weight: 700; background: var(--color-maroon); color: #fff; border-radius: 999px; padding: 2px 9px; margin-left: 4px; vertical-align: middle; }
   .prayer-card tr.is-next .next-tag { display: inline-block; }
   @media (max-width: 380px) { .prayer-card th, .prayer-card td { padding-inline: 8px; } }
+  /* Very narrow screens or very large text: stack each prayer as a block. */
+  @media (max-width: 300px) {
+    .prayer-card { padding: 12px; }
+    .prayer-card thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .prayer-card table, .prayer-card tbody, .prayer-card tr, .prayer-card th, .prayer-card td { display: block; }
+    .prayer-card td { white-space: normal !important; border-top: 0 !important; padding-top: 0 !important; }
+    .prayer-card td::before { content: attr(data-label) ': '; font-weight: 400; color: var(--color-muted); }
+  }
 </style>
 
 <script>

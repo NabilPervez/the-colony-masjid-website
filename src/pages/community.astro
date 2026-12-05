@@ -20,7 +20,7 @@ const city = await getEntry('announcements', 'city-officials-visit-2025');
   <PageHeader title="Community" intro={home.community.intro} />
 
   {food && (
-    <section aria-labelledby="food-h" class="wrap py-10 md:py-12 grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,320px)] md:items-start">
+    <section aria-labelledby="food-h" class="wrap py-10 md:py-12 grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,320px)] md:items-start">
       <div class="flex flex-col gap-3 min-w-0">
         <p class="eyebrow !text-maroon">{recurrenceText(food.data)}</p>
         <h2 id="food-h" class="text-[28px] md:text-[32px]">{food.data.title}</h2>
@@ -58,7 +58,7 @@ const city = await getEntry('announcements', 'city-officials-visit-2025');
   )}
 
   <section aria-labelledby="inv-h" class="bg-white border-y border-line">
-    <div class="wrap py-10 md:py-12 grid gap-8 md:grid-cols-2 md:items-start">
+    <div class="wrap py-10 md:py-12 grid grid-cols-1 gap-8 md:grid-cols-2 md:items-start">
       <div class="flex flex-col gap-3">
         <h2 id="inv-h" class="text-[26px] md:text-[30px]">Volunteer Opportunities</h2>
         <p class="text-lg">{home.community.volunteerText}</p>

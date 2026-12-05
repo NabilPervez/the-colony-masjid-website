@@ -17,9 +17,9 @@ const TripBody = trip ? (await render(trip)).Content : null;
 <Base crumbs={[{ name: 'Classes', path: '/classes' }, { name: 'Sunday School', path: '/classes/sunday-school' }]} title="Sunday School" description="IATC Sunday School: Islamic education for grades K–12, Sundays 10:30 AM – 1:30 PM in The Colony, TX. Tuition free; $20/month for snacks and supplies." image={s.flyer ?? undefined} imageAlt={s.flyerAlt}>
   <PageHeader eyebrow="Classes" title={s.title} intro="Islamic education for grades K–12 with qualified teachers and a structured curriculum focused on Quran, Islamic studies, and character development." />
 
-  <div class="wrap py-10 md:py-12 grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,360px)] md:items-start">
+  <div class="wrap py-10 md:py-12 grid grid-cols-1 gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,360px)] md:items-start">
     <div class="flex flex-col gap-8 min-w-0">
-      <dl class="grid gap-4 sm:grid-cols-3">
+      <dl class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div class="card"><dt class="eyebrow">When</dt><dd class="text-xl font-bold">Every Sunday</dd><dd>10:30 AM – 1:30 PM</dd></div>
         <div class="card"><dt class="eyebrow">Tuition</dt><dd class="text-xl font-bold">Free</dd><dd>$20/month per student for snacks and supplies</dd></div>
         <div class="card"><dt class="eyebrow">Register</dt><dd class="text-xl font-bold">On site registration</dd><dd><a class="font-bold" href={telHref(contact)}>{contact}</a></dd></div>
@@ -48,7 +48,7 @@ const TripBody = trip ? (await render(trip)).Content : null;
 
   {trip && (
     <section aria-labelledby="trip-h" class="bg-white border-t border-line">
-      <div class="wrap py-10 md:py-12 grid gap-8 md:grid-cols-2 md:items-center">
+      <div class="wrap py-10 md:py-12 grid grid-cols-1 gap-8 md:grid-cols-2 md:items-center">
         {trip.data.image && <Image src={trip.data.image} alt={trip.data.imageAlt ?? ''} widths={[400, 800, 1200]} sizes="(min-width: 768px) 560px, 100vw" class="rounded-[18px] w-full h-auto" />}
         <div class="flex flex-col gap-3">
           <h2 id="trip-h" class="text-[26px]">{trip.data.title}</h2>

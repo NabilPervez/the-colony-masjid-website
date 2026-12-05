@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site, telHref, fullAddress } from '../lib/settings';
+---
+<Base title="You’re offline" description="You are offline. Prayer times still work from the Prayer page; other pages need a connection." noindex>
+  <PageHeader title="You’re offline" intro="This page needs a connection. Prayer times still work offline." />
+  <div class="wrap py-10 flex flex-col gap-4">
+    <a class="btn btn-primary self-start" href="/prayer-times">Open prayer times</a>
+    <p class="text-lg">{site.name}<br />{fullAddress}<br /><a class="font-bold" href={telHref(site.phone)}>{site.phone}</a></p>
+  </div>
+</Base>

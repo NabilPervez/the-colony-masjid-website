@@ -2,7 +2,7 @@
 import { site, telHref } from '../lib/settings';
 ---
 <footer class="bg-footer-bg text-footer-text [&_a]:text-white [&_a:hover]:text-on-maroon-soft">
-  <div class="wrap pt-12 pb-7 grid gap-8 [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]">
+  <div class="wrap pt-12 pb-7 grid gap-8 [grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))]">
     <div class="flex flex-col gap-2.5">
       <p class="text-xl font-extrabold text-white">{site.name}</p>
       <address class="not-italic text-[17px]">{site.address.line1}<br />{site.address.city}, {site.address.state} {site.address.zip}</address>

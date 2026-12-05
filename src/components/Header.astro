@@ -8,7 +8,7 @@ const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/'
 ---
 <header class="sticky top-0 z-30 bg-white border-b border-line">
   <div class="wrap flex items-center justify-between gap-3 py-2 md:py-3.5">
-    <a href="/" class="flex items-center gap-3 no-underline text-ink min-h-12" aria-label="IATC home">
+    <a href="/" class="flex items-center gap-3 no-underline text-ink min-h-12 min-w-0" aria-label="IATC home">
       <Image src={logo} alt="" width={52} height={52} densities={[1, 2]} class="size-11 md:size-13 rounded-lg" loading="eager" />
       <span class="flex flex-col leading-tight">
         <span class="text-xl font-extrabold tracking-wide text-maroon">IATC</span>
@@ -24,7 +24,7 @@ const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/'
       <a href="/donate" class="btn btn-primary ml-1.5 !min-h-12 !py-2.5 !px-5 !text-[17px]">Donate</a>
     </nav>
 
-    <button type="button" class="md:hidden btn btn-outline !min-h-12 !px-4 !text-base" data-menu-open aria-haspopup="dialog" aria-controls="menu-sheet">
+    <button type="button" class="md:hidden btn btn-outline !min-h-12 !px-3 !text-base shrink-0" data-menu-open aria-haspopup="dialog" aria-controls="menu-sheet">
       <Icon name="menu" size={22} /> Menu
     </button>
   </div>

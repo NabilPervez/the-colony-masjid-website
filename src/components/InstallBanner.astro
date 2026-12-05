@@ -1,0 +1,48 @@
+---
+// D2: "Add IATC to your home screen", shown only from the 2nd visit, never again once dismissed.
+import Icon from './Icon.astro';
+---
+<div id="install" hidden role="region" aria-label="Install the IATC app"
+  class="fixed inset-x-3 z-40 bottom-[calc(68px+env(safe-area-inset-bottom))] md:bottom-4 md:left-auto md:right-4 md:max-w-sm rounded-2xl border border-line bg-white p-4 shadow-[0_6px_24px_rgba(27,27,27,.18)]">
+  <p class="font-bold text-lg">Add IATC to your home screen</p>
+  <p class="text-base text-ink-soft" data-install-text>Prayer times in one tap, even offline.</p>
+  <div class="mt-3 flex gap-2">
+    <button type="button" class="btn btn-primary !min-h-12 flex-1" data-install-yes><Icon name="plus" size={20} /> Install</button>
+    <button type="button" class="btn btn-outline !min-h-12 flex-1" data-install-no>Not now</button>
+  </div>
+</div>
+<script>
+  const KEY = 'iatc-visits', NO = 'iatc-install-dismissed';
+  const box = document.getElementById('install');
+  const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone;
+  let visits = 0;
+  try {
+    // Count a "visit" once per browser session.
+    if (!sessionStorage.getItem('iatc-session')) {
+      sessionStorage.setItem('iatc-session', '1');
+      localStorage.setItem(KEY, String(+(localStorage.getItem(KEY) || 0) + 1));
+    }
+    visits = +(localStorage.getItem(KEY) || 0);
+  } catch {}
+  const allowed = () => box && !standalone && visits >= 2 && !localStorage.getItem(NO);
+  let deferred: any = null;
+  const show = () => { if (allowed()) box!.hidden = false; };
+  const hide = (remember: boolean) => { box!.hidden = true; if (remember) try { localStorage.setItem(NO, '1'); } catch {} };
+
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; show(); });
+  // iPhone/iPad have no install prompt: show how to do it by hand.
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  if (ios && box) {
+    box.querySelector('[data-install-text]')!.textContent = 'Tap the Share button, then “Add to Home Screen”.';
+    (box.querySelector('[data-install-yes]') as HTMLElement).hidden = true;
+    show();
+  }
+  box?.querySelector('[data-install-yes]')?.addEventListener('click', async () => {
+    if (!deferred) return hide(false);
+    deferred.prompt();
+    await deferred.userChoice.catch(() => null);
+    deferred = null;
+    hide(true);
+  });
+  box?.querySelector('[data-install-no]')?.addEventListener('click', () => hide(true));
+</script>

@@ -55,6 +55,7 @@
     @apply bg-ground text-ink font-sans;
     font-size: 1.125rem; /* 18px */
     line-height: 1.6;
+    overflow-wrap: break-word;
   }
   h1, h2, h3, h4 {
     line-height: 1.15;
@@ -83,6 +84,7 @@
     min-height: 52px; padding: 12px 26px; border-radius: 999px;
     font-weight: 700; font-size: 18px; text-decoration: none; text-align: center;
     border: 2px solid var(--color-maroon); cursor: pointer;
+    max-width: 100%; white-space: normal;
   }
   .btn-primary { background: var(--color-maroon); color: #fff; }
   .btn-primary:hover { background: var(--color-maroon-dark); border-color: var(--color-maroon-dark); color: #fff; }

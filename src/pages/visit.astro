@@ -9,7 +9,7 @@ import { site, fullAddress, mapsHref, telHref } from '../lib/settings';
 <Base crumbs={[{ name: 'Visit & Contact', path: '/visit' }]} title="Visit & Contact" description={`Visit IATC at ${fullAddress}. Get directions, call ${site.phone}, or send us a message.`}>
   <PageHeader title="Visit & Contact" intro="We’d love to hear from you." />
 
-  <div class="wrap py-10 md:py-12 grid gap-10 md:grid-cols-2 md:items-start">
+  <div class="wrap py-10 md:py-12 grid grid-cols-1 gap-10 md:grid-cols-2 md:items-start">
     <section aria-labelledby="addr-h" class="flex flex-col gap-4">
       <div class="card flex flex-col gap-3">
         <h2 id="addr-h" class="text-[26px]">{site.name}</h2>

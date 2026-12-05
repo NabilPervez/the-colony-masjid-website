@@ -23,12 +23,12 @@ const iqText = (k: 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha') => {
 <Base crumbs={[{ name: 'Prayer Times', path: '/prayer-times' }]} title="Prayer Times" description={`Today's adhan and iqamah times, Jumu'ah (Khutbah ${fmt(toMin(prayer.jumuah.khutbah))}, Iqamah ${fmt(toMin(prayer.jumuah.iqamah))}) and the ${monthName} timetable for ${site.name}, The Colony, TX.`}>
   <PageHeader title="Prayer Times" intro="Daily adhan and iqamah times at the masjid, Jumu’ah every Friday, and this month’s timetable." />
 
-  <div class="wrap py-8 md:py-12 grid gap-10 lg:grid-cols-[minmax(0,560px)_1fr] lg:items-start">
+  <div class="wrap py-8 md:py-12 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,560px)_1fr] lg:items-start">
     <PrayerCard id="today" />
 
     <section aria-labelledby="iq-h" class="card flex flex-col gap-3 no-print">
       <h2 id="iq-h" class="text-2xl">Iqamah schedule</h2>
-      <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-lg">
+      <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-lg">
         <dt class="font-bold">Fajr</dt><dd>{iqText('fajr')}</dd>
         <dt class="font-bold">Dhuhr</dt><dd>{iqText('dhuhr')}</dd>
         <dt class="font-bold">Asr</dt><dd>{iqText('asr')}</dd>
