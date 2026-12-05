@@ -1,0 +1,17 @@
+---
+import Icon from './Icon.astro';
+import { tabs, isActive } from '../lib/nav';
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+---
+<nav aria-label="Quick links" class="md:hidden fixed inset-x-0 bottom-0 z-30 bg-white border-t border-line" style="padding-bottom: env(safe-area-inset-bottom)">
+  <ul class="grid grid-cols-5">
+    {tabs.map((t) => (
+      <li>
+        <a href={t.href} aria-current={isActive(t.href, path) ? 'page' : undefined}
+          class="flex flex-col items-center justify-center gap-0.5 h-14 text-[13px] font-semibold no-underline text-muted aria-[current=page]:text-maroon aria-[current=page]:font-extrabold">
+          <Icon name={t.icon} size={22} />{t.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>

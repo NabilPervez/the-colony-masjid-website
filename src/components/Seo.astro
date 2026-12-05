@@ -1,0 +1,12 @@
+---
+// Per-page <head> metadata. Expanded in the SEO sprint.
+import { site } from '../lib/settings';
+export interface SeoProps { title: string; description: string; noindex?: boolean }
+const { title, description, noindex } = Astro.props as SeoProps;
+const fullTitle = title === site.name ? title : `${title} | ${site.shortName}, ${site.address.city}`;
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/(.)\/$/, '$1'), Astro.site);
+---
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}

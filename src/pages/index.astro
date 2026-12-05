@@ -1,5 +1,12 @@
 ---
-import '../styles/global.css';
+import Base from '../layouts/Base.astro';
+import { comingUp } from '../lib/content';
+import { home, site } from '../lib/settings';
+const items = await comingUp();
 ---
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>IATC</title></head>
-<body><main class="wrap py-12"><h1 class="text-4xl text-maroon">Islamic Association of The Colony</h1><p lang="ar" dir="rtl" class="text-2xl">السلام عليكم</p></main></body></html>
+<Base title={site.name} description={site.tagline}>
+  <div class="wrap py-10">
+    <h1 class="text-4xl">{home.heroTitle}</h1>
+    <ul class="mt-6 flex flex-col gap-4">{items.map((i) => <li class="card"><a href={i.href}>{i.title}</a> · {i.date}</li>)}</ul>
+  </div>
+</Base>

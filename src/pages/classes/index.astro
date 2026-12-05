@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { activePrograms } from '../../lib/content';
+const programs = await activePrograms();
+---
+<Base title="Classes" description="Weekly classes at IATC.">
+  <PageHeader title="Classes" />
+  <div class="wrap py-10"><ul class="flex flex-col gap-4">{programs.map((p) => <li class="card"><h2 class="text-2xl">{p.data.title}</h2><p>{p.data.schedule}</p></li>)}</ul></div>
+</Base>

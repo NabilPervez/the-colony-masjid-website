@@ -1,0 +1,16 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+export async function getStaticPaths() {
+  const ev = await getCollection('events', (e) => !e.data.draft);
+  const an = await getCollection('announcements', (a) => !a.data.draft);
+  return [...ev, ...an].map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+<Base title={entry.data.title} description={entry.data.summary}>
+  <PageHeader title={entry.data.title} intro={entry.data.summary} />
+  <div class="wrap py-10 prose-iatc"><Content /></div>
+</Base>

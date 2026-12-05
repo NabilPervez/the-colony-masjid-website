@@ -1,0 +1,30 @@
+---
+import { site, telHref } from '../lib/settings';
+---
+<footer class="bg-footer-bg text-footer-text [&_a]:text-white [&_a:hover]:text-on-maroon-soft">
+  <div class="wrap pt-12 pb-7 grid gap-8 [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]">
+    <div class="flex flex-col gap-2.5">
+      <p class="text-xl font-extrabold text-white">{site.name}</p>
+      <address class="not-italic text-[17px]">{site.address.line1}<br />{site.address.city}, {site.address.state} {site.address.zip}</address>
+      <a href={telHref(site.phone)} class="tlink text-lg">{site.phone}</a>
+      <a href={`mailto:${site.email}`} class="tlink text-[17px] font-normal">{site.email}</a>
+    </div>
+    <nav aria-labelledby="ft-visit" class="flex flex-col">
+      <p id="ft-visit" class="mb-1.5 text-sm font-bold tracking-[0.08em] uppercase text-footer-muted">Visit</p>
+      <a href="/prayer-times" class="tlink font-normal text-[17px]">Prayer Times</a>
+      <a href="/events" class="tlink font-normal text-[17px]">Events</a>
+      <a href="/classes" class="tlink font-normal text-[17px]">Classes &amp; Sunday School</a>
+      <a href="/community" class="tlink font-normal text-[17px]">Community</a>
+    </nav>
+    <nav aria-labelledby="ft-support" class="flex flex-col">
+      <p id="ft-support" class="mb-1.5 text-sm font-bold tracking-[0.08em] uppercase text-footer-muted">Support</p>
+      <a href="/donate" class="tlink font-normal text-[17px]">Donate</a>
+      <a href="/new-masjid" class="tlink font-normal text-[17px]">New Masjid Project</a>
+      <a href="/visit" class="tlink font-normal text-[17px]">Contact Us</a>
+    </nav>
+  </div>
+  <div class="wrap pt-4 pb-7 border-t border-[#3A3534] flex flex-wrap justify-between gap-2 text-[15px] text-footer-muted">
+    <span>{site.copyright}</span>
+    <span>501(c)(3) · Fed Tax ID {site.taxId}</span>
+  </div>
+</footer>
