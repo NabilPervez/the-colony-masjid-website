@@ -8,8 +8,10 @@ export const CATEGORIES = [
   'Community Service', 'Fundraising', 'Construction', 'General',
 ] as const;
 
+/** The CMS may save an empty optional field as "" — treat that as "not set". */
+const blank = <T extends z.ZodTypeAny>(schema: T) => z.preprocess((v) => (v === '' ? undefined : v), schema);
 const optStr = z.string().nullish().transform((v) => (v ? v : undefined));
-const optDate = z.coerce.date().nullish().transform((v) => v ?? undefined);
+const optDate = blank(z.coerce.date().nullish()).transform((v) => v ?? undefined);
 
 /** flyerAlt / imageAlt are required whenever the image is set (CMS rule, enforced here too). */
 const requireAlt = (img: string, alt: string) => (d: Record<string, unknown>, ctx: z.RefinementCtx) => {
@@ -27,9 +29,9 @@ const events = defineCollection({
       recurrence: z.enum(['none', 'weekly', 'monthly-nth-weekday', 'monthly-day']).default('none'),
       recurrenceRule: z
         .object({
-          weekday: z.enum(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']).optional(),
-          nth: z.number().int().min(-1).max(5).optional(),
-          day: z.number().int().min(1).max(31).optional(),
+          weekday: blank(z.enum(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']).nullish()),
+          nth: blank(z.number().int().min(-1).max(5).nullish()),
+          day: blank(z.number().int().min(1).max(31).nullish()),
         })
         .nullish(),
       recurrenceUntil: optDate,
@@ -37,13 +39,13 @@ const events = defineCollection({
       locationOther: optStr,
       address: optStr,
       summary: z.string().max(200),
-      flyer: image().nullish(),
+      flyer: blank(image().nullish()),
       flyerAlt: optStr,
-      gallery: z.array(image()).default([]),
+      gallery: z.array(image()).nullish().transform((v) => v ?? []),
       galleryAlt: optStr,
       contact: optStr,
       ctaLabel: optStr,
-      ctaUrl: z.string().url().nullish(),
+      ctaUrl: blank(z.string().url().nullish()),
       featured: z.boolean().default(false),
       expires: optDate,
       draft: z.boolean().default(false),
@@ -59,12 +61,12 @@ const announcements = defineCollection({
       category: z.enum(CATEGORIES).default('General'),
       date: z.coerce.date(),
       summary: z.string().max(200),
-      image: image().nullish(),
+      image: blank(image().nullish()),
       imageAlt: optStr,
-      gallery: z.array(image()).default([]),
+      gallery: z.array(image()).nullish().transform((v) => v ?? []),
       galleryAlt: optStr,
       ctaLabel: optStr,
-      ctaUrl: z.string().url().nullish(),
+      ctaUrl: blank(z.string().url().nullish()),
       featured: z.boolean().default(false),
       expires: optDate,
       draft: z.boolean().default(false),
@@ -83,7 +85,7 @@ const programs = defineCollection({
       timeRule: z.string().default('fixed'),
       audience: z.enum(['all', 'sisters', 'children']).default('all'),
       description: optStr,
-      flyer: image().nullish(),
+      flyer: blank(image().nullish()),
       flyerAlt: optStr,
       contact: optStr,
       order: z.number().default(99),

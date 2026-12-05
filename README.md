@@ -1,22 +1,52 @@
-# IATC website: Claude Code handoff package
+# IATC website (iatcus.org)
 
-**To start:** unzip, open the folder in Claude Code, and say:
+The website for the **Islamic Association of The Colony**: phone-first, fast on older phones, and editable by volunteers without a developer.
 
-> Read CLAUDE.md, PRD.md and SPRINT_PLAN.md, then do Sprint 0.
+**Stack:** Astro (static) · Tailwind CSS 4 · Decap CMS at `/admin` · Netlify (Forms, Functions, Identity, scheduled builds). Node 20+.
 
-## What's inside
-| Path | What it is |
-|---|---|
-| `CLAUDE.md` | Rules for the build agent (phone first, no invented content, etc.) |
-| `PRD.md` | Full product requirements: goals, stack, IA, mobile rules, CMS model, features, open questions |
-| `SPRINT_PLAN.md` | 8 sprints with a shared Definition of Done |
-| `design/` | Claude Design canvas export (`canvas/*.dc.html`), `DESIGN.md` (how to read it, route map, intended deviations), `design-tokens.json` |
-| `seed/` | CMS-ready Markdown/JSON for events, announcements, programs, settings, built from the live site + flyers |
-| `source-content/` | Verbatim page captures from iatcus.org (2026-12-05), `flyers.md` transcriptions, `sitemap.md` (with issues + changes table) |
-| `assets/` | `image-manifest.txt` + `download-images.sh`: fetches the logo and all 37 images/flyers at full resolution (Sprint 0) |
-| `reference/` | Working prayer-times widget, ISNA calculation (verified), FaithfulTimes Netlify proxy |
+## Run it
+```bash
+npm install
+npm run dev        # http://localhost:4321
+npm test           # unit tests (prayer calc, recurrence/expiry, iqamah +N, .ics, JSON-LD)
+npm run build      # build + SEO audit + placeholder check
+npm run preview    # serve dist/
+```
+`BUILD_DATE=2026-12-19 npm run build` builds the site "as of" another day (useful to check expiry and recurrence).
 
-## Before launch, leadership must answer
-See PRD §10 (10 questions: address, Jumu'ah labels, food-program date, active classes, editors, DNS).
+## How content works
+| What | Where | Edited in |
+|---|---|---|
+| Events (dated, can repeat) | `src/content/events/*.md` | CMS → Events |
+| Announcements (news, construction updates) | `src/content/announcements/*.md` | CMS → Announcements |
+| Classes & programs | `src/content/programs/*.md` | CMS → Classes & Programs |
+| Address, phones, donation details, fundraising bar | `src/content/settings/site.json` | CMS → Site settings |
+| Iqamah + Jumu'ah times | `src/content/settings/prayer.json` | CMS → Site settings |
+| Home page text and sections | `src/content/settings/home.json` | CMS → Site settings |
+| Images and flyers | `src/assets/images`, uploads in `src/assets/uploads` | CMS image fields |
 
-Live design canvas: https://claude.ai/artifact/VXCCxNMusM8ngSWYxNPYZv
+- Past items hide themselves: an item disappears when its `expires` date (default: the day after it ends) is before today. A scheduled Netlify function rebuilds the site **every day at 3:00 AM Central** so this happens without edits.
+- Repeating events (e.g. "every 3rd Saturday") show their next date automatically (`src/lib/recurrence.ts`).
+- Placeholders like `[CONFIRM …]` are shown highlighted on preview sites and **block production builds** (`npm run check:placeholders`). Leadership resolves them in the CMS.
+
+## Prayer times
+- Adhan: ISNA calculation in `src/lib/prayer.ts` (verified against the masjid board on 2026-12-05; see `tests/prayer.test.ts`).
+- Live data: `netlify/functions/prayer-times.mjs` proxies the masjid's FaithfulTimes feed (cached 5 min). If it fails, the page uses the calculation + iqamah from `prayer.json`.
+- Today's times are in the HTML at build time, so they show with JavaScript off; the page then refreshes them.
+
+## Deploy (Netlify)
+1. Create the Netlify site from this repo. Build command and publish folder come from `netlify.toml`. Remove the Netlify badge.
+2. **Identity:** enable, set registration to *Invite only*, enable **Git Gateway**. Invite editors (leadership supplies names, PRD §10 Q9).
+3. **Build hook:** Site configuration → Build & deploy → Build hooks → add "Daily rebuild". Put its URL in the environment variable `BUILD_HOOK_URL` (used by `netlify/functions/daily-rebuild.mjs`).
+4. **Forms:** after the first deploy, Netlify lists `contact`, `sunday-school-interest` and `volunteer`. Set email notifications per form (PRD §10 Q6).
+5. **Analytics:** turn on Netlify Analytics if wanted (server-side, cookieless; no code needed). It is a paid add-on, so ask leadership first.
+6. **Domain:** see `docs/LAUNCH_CHECKLIST.md`.
+
+## Docs
+- `docs/EDITOR_GUIDE.md`: one page for volunteers (post an event, add a flyer, update iqamah).
+- `docs/SEO.md`: what's built in and the post-launch Google/Bing/Apple checklist.
+- `docs/LAUNCH_CHECKLIST.md`: open questions, launch steps, rollback.
+- `PRD.md`, `SPRINT_PLAN.md`, `design/`: the brief this was built from. `CLAUDE.md`: rules for AI-assisted work on this repo.
+
+## Who to contact
+Site admin / volunteer PM: Nabil Pervez. Masjid: iatcus@gmail.com · 469-277-7248.
